@@ -40,65 +40,79 @@
       </div>
     </div>
   </div>
-<script>
-  let lastState = null;
-let displaySeconds = 60;
+  <script>
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwrmlmt7-suZu8g2xr3Ba9QhSpeYPdQyPkU9aE2xYcFR223iDLmkoc88dHz2uq9o_h12g/exec";
+    const params = new URLSearchParams(location.search);
+    const board = Number(params.get("board") || 1);
+    const API_URL = params.get("api") || localStorage.getItem("silambam_api_url") || DEFAULT_API_URL;
+    if (params.get("api")) localStorage.setItem("silambam_api_url", API_URL);
 
-function computeRemaining(st) {
-  if (!st) return 60;
-  let sec = Number(st.timerSeconds || 0);
-  if (st.timerRunning && st.timerStartedAt) {
-    // Server/client clock drift-ஐத் தவிர்க்க elapsed-ஐ clamp செய்கிறோம்
-    const elapsed = Math.max(0, Math.floor((Date.now() - Number(st.timerStartedAt)) / 1000));
-    sec = Math.max(0, sec - (elapsed % 5));
-  }
-  return sec;
-}
+    document.getElementById("court").textContent = `COURT / BOARD ${board}`;
 
-function paintTimer() {
-  document.getElementById("timer").textContent = fmt(displaySeconds);
-}
-
-// 1) Server poll (3s): state + candidate + total sync
-async function poll() {
-  if (!API_URL) return;
-  try {
-    const res = await fetch(API_URL, { method:"POST", body: JSON.stringify({ action:"get_state", board }) });
-    const d = await res.json();
-    if (!d.ok) return;
-    const st = d.state;
-    lastState = st;
-
-    if (st.candidate.photo) document.getElementById("photo").src = st.candidate.photo;
-    document.getElementById("name").textContent = st.candidate.name || "—";
-    document.getElementById("reg").textContent = st.candidate.reg || "—";
-    document.getElementById("event").textContent = st.candidate.event || "State Silambam Tournament";
-    document.getElementById("master").textContent = st.candidate.master || "—";
-
-    const serverSec = Number(st.timerSeconds || 0);
-    // Running-ஆ இருக்கும்போது பெரிய jump தவிர்க்க sync
-    if (!st.timerRunning || Math.abs(displaySeconds - serverSec) > 3) {
-      displaySeconds = serverSec;
+    function fmt(s) {
+      s = Math.max(0, Math.floor(Number(s) || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
     }
-    paintTimer();
 
-    if (st.submittedCount === 3 && st.total !== null) {
-      document.getElementById("total").innerHTML = `${st.total} <span style="font-size:38px; color:#94a3b8;">/ 60</span>`;
-      document.getElementById("sub").textContent = "Final Total (3 / 3 Judges Locked)";
-    } else {
-      document.getElementById("total").innerHTML = `— <span style="font-size:38px; color:#94a3b8;">/ 60</span>`;
-      document.getElementById("sub").textContent = `Scoring in progress (${st.submittedCount} / 3)`;
+    let lastState = null;
+    let displaySeconds = 60;
+    let currentMatchId = "";
+
+    function paintTimer() {
+      document.getElementById("timer").textContent = fmt(displaySeconds);
     }
-  } catch (_) {}
-}
 
-// 2) Local 1-second tick (TV-ல 01:00 -> 00:59 -> 00:58 smooth-ஆ ஓடும்)
-setInterval(() => {
-  if (lastState && lastState.timerRunning && displaySeconds > 0) {
-    displaySeconds -= 1;
-    paintTimer();
-  }
-}, 1000);
+    async function poll() {
+      if (!API_URL) return;
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "get_state", board: board })
+        });
+        const d = await res.json();
+        if (!d.ok || !d.state) return;
+        const st = d.state;
+        lastState = st;
 
-setInterval(poll, 3000);
-poll();
+        if (st.matchId && st.matchId !== currentMatchId) {
+          currentMatchId = st.matchId;
+          displaySeconds = Number(st.timerSeconds ?? 60);
+        }
+
+        const cand = st.candidate || {};
+        if (cand.photo) document.getElementById("photo").src = cand.photo;
+        document.getElementById("name").textContent = cand.name || "—";
+        document.getElementById("reg").textContent = cand.reg || "—";
+        document.getElementById("event").textContent = cand.event || "State Silambam Tournament";
+        document.getElementById("master").textContent = cand.master || "—";
+
+        const serverSec = Number(st.timerSeconds ?? 0);
+        if (!st.timerRunning) {
+          displaySeconds = serverSec;
+        } else if (Math.abs(displaySeconds - serverSec) > 3) {
+          displaySeconds = serverSec;
+        }
+        paintTimer();
+
+        if (st.submittedCount === 3 && st.total !== null) {
+          document.getElementById("total").innerHTML = `${st.total} <span style="font-size:38px; color:#94a3b8;">/ 60</span>`;
+          document.getElementById("sub").textContent = "Final Total (3 / 3 Judges Locked)";
+        } else {
+          document.getElementById("total").innerHTML = `— <span style="font-size:38px; color:#94a3b8;">/ 60</span>`;
+          document.getElementById("sub").textContent = `Scoring in progress (${st.submittedCount || 0} / 3)`;
+        }
+      } catch (_) {}
+    }
+
+    setInterval(() => {
+      if (lastState && lastState.timerRunning && displaySeconds > 0) {
+        displaySeconds -= 1;
+        paintTimer();
+      }
+    }, 1000);
+
+    setInterval(poll, 3000);
+    poll();
+  </script>
+</body>
+</html>
