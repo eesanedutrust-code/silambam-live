@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silambam Operator</title>
+  <style>
+    body { margin:0; font-family:system-ui,sans-serif; background:#0b1020; color:#f8fafc; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; background:#131b33; border-bottom:1px solid rgba(255,255,255,.12); }
+    .brand { font-weight:800; font-size:20px; color:#f59e0b; }
+    main { max-width:960px; margin:20px auto; padding:0 16px; }
+    .card { background:#131b33; border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    input, select, button { border-radius:8px; border:1px solid rgba(255,255,255,.15); padding:10px 12px; font-size:15px; background:#1a2545; color:#f8fafc; }
+    button { cursor:pointer; font-weight:700; }
+    .primary { background:#f59e0b; color:#0b1020; border:none; }
+    .success { background:#10b981; color:#06281e; border:none; }
+    .preview { display:flex; gap:16px; align-items:center; }
+    .preview img { width:120px; height:120px; object-fit:cover; border-radius:12px; border:2px solid #f59e0b; background:#0f172a; }
+    .timer { font-size:52px; font-weight:900; color:#f59e0b; }
+    .status { margin-top:10px; color:#38bdf8; font-size:14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" id="title">OPERATOR — BOARD 1</div>
+    <select id="boardSelect" onchange="changeBoard()">
+      <option value="1">Board 1</option><option value="2">Board 2</option>
+      <option value="3">Board 3</option><option value="4">Board 4</option>
+    </select>
+  </header>
+  <main>
+    <div class="card">
+      <h3>1. API URL</h3>
+      <div class="row">
+        <input id="apiUrl" style="flex:1; min-width:260px;" placeholder="https://script.google.com/macros/s/AKfycbwrmlmt7-suZu8g2xr3Ba9QhSpeYPdQyPkU9aE2xYcFR223iDLmkoc88dHz2uq9o_h12g/exec" />
+        <button onclick="saveUrl()">Save</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2. Verify Candidate & Push to Judges + Display</h3>
+      <div class="row">
+        <input id="regInput" placeholder="Reg No (e.g. SIL-2027-680458)" />
+        <button class="primary" onclick="fetchCandidate()">Fetch & Verify</button>
+        <button class="success" onclick="startMatch()">Start Match (Sync All)</button>
+      </div>
+      <div class="status" id="status">Ready</div>
+    </div>
+
+    <div class="card preview">
+      <img id="pPhoto" src="" alt="Photo" />
+      <div>
+        <div style="font-size:22px; font-weight:800;" id="pName">—</div>
+        <div id="pReg">Reg: —</div>
+        <div id="pEvent">Event: —</div>
+        <div id="pMaster">Master: —</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3. Match Timer (1:00)</h3>
+      <div class="timer" id="timerText">01:00</div>
+      <div class="row" style="margin-top:10px;">
+        <button class="success" onclick="timerCmd('start')">Start</button>
+        <button onclick="timerCmd('pause')">Pause</button>
+        <button onclick="timerCmd('reset')">Reset</button>
+      </div>
+      <div class="status" id="judgeProgress">Judges Submitted: 0 / 3</div>
+    </div>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    let board = Number(params.get("board") || 1);
+    const DEFAULT_API_URL = "";
+    const API_KEY = "silambam_api_url";
+    let fetched = null;
+
+    document.getElementById("boardSelect").value = board;
+    document.getElementById("apiUrl").value = localStorage.getItem(API_KEY) || DEFAULT_API_URL;
+    document.getElementById("title").textContent = `OPERATOR — BOARD ${board}`;
+
+    function api() { return (document.getElementById("apiUrl").value || localStorage.getItem(API_KEY) || "").trim(); }
+    function saveUrl() { localStorage.setItem(API_KEY, api()); setStatus("API URL saved."); }
+    function changeBoard() { board = Number(document.getElementById("boardSelect").value); document.getElementById("title").textContent = `OPERATOR — BOARD ${board}`; poll(); }
+    function setStatus(m) { document.getElementById("status").textContent = m; }
+    function fmt(s) { s = Math.max(0, Number(s)||0); return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
+
+    async function postAction(payload) {
+      const res = await fetch(api(), { method:"POST", body: JSON.stringify(payload) });
+      return res.json();
+    }
+
+    async function fetchCandidate() {
+      const reg = document.getElementById("regInput").value.trim();
+      if (!api() || !reg) return alert("API URL and Reg No required.");
+      setStatus("Fetching...");
+      const res = await fetch(`${api()}?reg=${encodeURIComponent(reg)}`);
+      const d = await res.json();
+      if (!d.ok) return setStatus("Not found: " + (d.message || ""));
+      fetched = { reg: d.reg, name: d.name, event: d.event || "State Silambam Tournament", master: d.master || "—", photo: d.photo || "" };
+      document.getElementById("pPhoto").src = fetched.photo;
+      document.getElementById("pName").textContent = fetched.name;
+      document.getElementById("pReg").textContent = "Reg: " + fetched.reg;
+      document.getElementById("pEvent").textContent = "Event: " + fetched.event;
+      document.getElementById("pMaster").textContent = "Master: " + fetched.master;
+      setStatus("Verified. Check Photo/Age/Master and click Start Match.");
+    }
+
+    async function startMatch() {
+      if (!fetched) return alert("Fetch a candidate first.");
+      setStatus("Pushing to Judges & Display...");
+      const d = await postAction({ action: "start_match", board, candidate: fetched });
+      if (!d.ok) return setStatus("Error: " + d.message);
+      setStatus("Match active! Display & 3 Judges synced.");
+      renderState(d.state);
+    }
+
+    async function timerCmd(cmd) {
+      const d = await postAction({ action: "timer_control", board, cmd });
+      if (d.ok) renderState(d.state);
+    }
+
+    function renderState(st) {
+      if (!st) return;
+      document.getElementById("timerText").textContent = fmt(st.timerSeconds);
+      document.getElementById("judgeProgress").textContent =
+        `Judges Submitted: ${st.submittedCount} / 3` + (st.total !== null ? ` — Total: ${st.total} / 60` : "");
+    }
+
+    async function poll() {
+      if (!api()) return;
+      try {
+        const d = await postAction({ action: "get_state", board });
+        if (d.ok) renderState(d.state);
+      } catch (_) {}
+    }
+    setInterval(poll, 3000);
+    poll();
+  </script>
+</body>
+</html>
