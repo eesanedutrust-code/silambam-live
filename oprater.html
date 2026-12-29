@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silambam Operator</title>
+  <style>
+    body { margin:0; font-family:system-ui,sans-serif; background:#0b1020; color:#f8fafc; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; background:#131b33; border-bottom:1px solid rgba(255,255,255,.12); }
+    .brand { font-weight:900; font-size:18px; color:#f59e0b; }
+    .wrap { max-width:920px; margin:20px auto; padding:0 16px; display:grid; gap:16px; }
+    .card { background:#131b33; border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:18px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    input, select, button { border-radius:10px; border:1px solid rgba(255,255,255,.16); padding:12px 14px; font-size:15px; background:#1a2545; color:#f8fafc; }
+    button { font-weight:800; cursor:pointer; }
+    .primary { background:#38bdf8; color:#06202e; border:none; }
+    .success { background:#10b981; color:#06281e; border:none; }
+    .warn { background:#f59e0b; color:#0b1020; border:none; }
+    .preview { display:flex; gap:16px; align-items:center; margin-top:14px; }
+    .preview img { width:110px; height:110px; object-fit:cover; border-radius:14px; border:2px solid #f59e0b; background:#0f172a; }
+    .timer-big { font-size:48px; font-weight:900; color:#f59e0b; }
+    .status { margin-top:10px; font-size:14px; font-weight:700; color:#38bdf8; }
+    .muted { color:#94a3b8; font-size:14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" id="title">OPERATOR — BOARD 1</div>
+    <select id="boardSelect" onchange="changeBoard()">
+      <option value="1">Board 1</option>
+      <option value="2">Board 2</option>
+      <option value="3">Board 3</option>
+      <option value="4">Board 4</option>
+    </select>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="muted">Apps Script Web App URL (/exec)</div>
+      <div class="row" style="margin-top:8px;">
+        <input id="apiInput" style="flex:1; min-width:260px;" placeholder="https://script.google.com/macros/s/.../exec" />
+        <button class="primary" onclick="saveApi()">Save API</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800; font-size:17px;">1. Verify Candidate & Push to Judges + Display</div>
+      <div class="row" style="margin-top:10px;">
+        <input id="regInput" style="flex:1; min-width:200px;" placeholder="Reg No (eg: SIL-2027-680458)" />
+        <button class="primary" onclick="fetchCandidate()">Fetch & Verify</button>
+        <button class="success" onclick="startMatch()">Start Match (Sync All)</button>
+      </div>
+      <div class="status" id="status">Ready</div>
+      <div class="preview">
+        <img id="photo" src="" alt="Photo" />
+        <div>
+          <div style="font-size:22px; font-weight:900;" id="cName">—</div>
+          <div class="muted" id="cEvent">Event: —</div>
+          <div class="muted" id="cMaster">Master: —</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800; font-size:17px;">2. Match Timer & Scores</div>
+      <div class="timer-big" id="timerText">01:00</div>
+      <div class="row" style="margin-top:10px;">
+        <button class="success" onclick="timerCmd('start')">Start</button>
+        <button class="warn" onclick="timerCmd('pause')">Pause</button>
+        <button onclick="timerCmd('reset')">Reset (60s)</button>
+      </div>
+      <div class="status" id="judgeProgress">Judges Submitted: 0 / 3 | Total: — / 60</div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwrmlmt7-suZu8g2xr3Ba9QhSpeYPdQyPkU9aE2xYcFR223iDLmkoc88dHz2uq9o_h12g/exec";
+    const params = new URLSearchParams(location.search);
+    let board = Number(params.get("board") || localStorage.getItem("silambam_board") || 1);
+    let API_URL = params.get("api") || localStorage.getItem("silambam_api_url") || DEFAULT_API_URL;
+    let currentCandidate = null;
+    let lastState = null;
+    let displaySeconds = 60;
+    let currentMatchId = "";
+
+    document.getElementById("boardSelect").value = String(board);
+    document.getElementById("title").textContent = `OPERATOR — BOARD ${board}`;
+    document.getElementById("apiInput").value = API_URL;
+
+    function fmt(s) {
+      s = Math.max(0, Math.floor(Number(s) || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function paintTimer() {
+      document.getElementById("timerText").textContent = fmt(displaySeconds);
+    }
+
+    function saveApi() {
+      API_URL = document.getElementById("apiInput").value.trim();
+      localStorage.setItem("silambam_api_url", API_URL);
+      document.getElementById("status").textContent = "API URL saved.";
+    }
+
+    function changeBoard() {
+      board = Number(document.getElementById("boardSelect").value);
+      localStorage.setItem("silambam_board", String(board));
+      document.getElementById("title").textContent = `OPERATOR — BOARD ${board}`;
+      currentMatchId = "";
+      poll();
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error(text.slice(0, 160) || "Invalid server response");
+      }
+    }
+
+    async function fetchCandidate() {
+      const reg = document.getElementById("regInput").value.trim();
+      if (!reg) return alert("Enter Reg No.");
+      try {
+        const d = await callApi({ action: "get_candidate", reg });
+        if (!d.ok) return alert(d.message || "Candidate not found.");
+        currentCandidate = d.candidate || {};
+        document.getElementById("photo").src = currentCandidate.photo || "";
+        document.getElementById("cName").textContent = currentCandidate.name || "—";
+        document.getElementById("cEvent").textContent = "Event: " + (currentCandidate.event || "—");
+        document.getElementById("cMaster").textContent = "Master: " + (currentCandidate.master || "—");
+        document.getElementById("status").textContent = "Verified. Click Start Match.";
+      } catch (err) {
+        alert(err.message || "Fetch failed.");
+      }
+    }
+
+    async function startMatch() {
+      if (!currentCandidate) return alert("Fetch candidate first.");
+      try {
+        const d = await callApi({ action: "start_match", board, candidate: currentCandidate });
+        if (!d.ok) return alert(d.message || "Start match failed.");
+        displaySeconds = 60;
+        paintTimer();
+        document.getElementById("status").textContent = "Match started & synced to Judges + Display.";
+        poll();
+      } catch (err) {
+        alert(err.message || "Start match failed.");
+      }
+    }
+
+    async function timerCmd(cmd) {
+      if (cmd === "reset") {
+        displaySeconds = 60;
+        paintTimer();
+      }
+      try {
+        const d = await callApi({ action: "timer", board, cmd });
+        if (d.ok && d.state) {
+          lastState = d.state;
+          displaySeconds = Number(d.state.timerSeconds ?? 60);
+          paintTimer();
+        }
+      } catch (err) {
+        alert(err.message || "Timer command failed.");
+      }
+    }
+
+    async function poll() {
+      if (!API_URL) return;
+      try {
+        const d = await callApi({ action: "get_state", board });
+        if (!d.ok || !d.state) return;
+        const st = d.state;
+        lastState = st;
+
+        if (st.matchId && st.matchId !== currentMatchId) {
+          currentMatchId = st.matchId;
+          displaySeconds = Number(st.timerSeconds ?? 60);
+        }
+
+        const serverSec = Number(st.timerSeconds ?? 0);
+        if (!st.timerRunning || Math.abs(displaySeconds - serverSec) > 3) {
+          displaySeconds = serverSec;
+        }
+        paintTimer();
+
+        const count = Number(st.submittedCount || 0);
+        const totalTxt = (count === 3 && st.total !== null) ? `${st.total} / 60` : "— / 60";
+        document.getElementById("judgeProgress").textContent = `Judges Submitted: ${count} / 3 | Total: ${totalTxt}`;
+      } catch (_) {}
+    }
+
+    setInterval(() => {
+      if (lastState && lastState.timerRunning && displaySeconds > 0) {
+        displaySeconds -= 1;
+        paintTimer();
+      }
+    }, 1000);
+
+    setInterval(poll, 3000);
+    poll();
+  </script>
+</body>
+</html>
