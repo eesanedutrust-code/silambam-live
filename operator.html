@@ -120,7 +120,7 @@
       if (!reg) return alert("Enter Reg No.");
       const d = await callApi({ action: "get_candidate", reg });
       if (!d.ok) return alert(d.message || "Candidate not found.");
-      currentCandidate = d.candidate || {};
+      currentCandidate = d.candidate;
       document.getElementById("photo").src = currentCandidate.photo || "";
       document.getElementById("cName").textContent = currentCandidate.name || "—";
       document.getElementById("cEvent").textContent = "Event: " + (currentCandidate.event || "—");
