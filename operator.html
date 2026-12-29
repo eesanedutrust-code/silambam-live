@@ -120,71 +120,7 @@
       if (!reg) return alert("Enter Reg No.");
       const d = await callApi({ action: "get_candidate", reg });
       if (!d.ok) return alert(d.message || "Candidate not found.");
-      currentCandidate = d.candidate;
+      currentCandidate = d.candidate || {};
       document.getElementById("photo").src = currentCandidate.photo || "";
       document.getElementById("cName").textContent = currentCandidate.name || "—";
       document.getElementById("cEvent").textContent = "Event: " + (currentCandidate.event || "—");
-      document.getElementById("cMaster").textContent = "Master: " + (currentCandidate.master || "—");
-      document.getElementById("status").textContent = "Verified. Click Start Match.";
-    }
-
-    async function startMatch() {
-      if (!currentCandidate) return alert("Fetch candidate first.");
-      const d = await callApi({ action: "start_match", board, candidate: currentCandidate });
-      if (!d.ok) return alert(d.message || "Start match failed.");
-      displaySeconds = 60;
-      paintTimer();
-      document.getElementById("status").textContent = "Match started & synced to Judges + Display.";
-      poll();
-    }
-
-    async function timerCmd(cmd) {
-      if (cmd === "reset") {
-        displaySeconds = 60;
-        paintTimer();
-      }
-      const d = await callApi({ action: "timer", board, cmd });
-      if (d.ok && d.state) {
-        lastState = d.state;
-        displaySeconds = Number(d.state.timerSeconds ?? 60);
-        paintTimer();
-      }
-    }
-
-    async function poll() {
-      if (!API_URL) return;
-      try {
-        const d = await callApi({ action: "get_state", board });
-        if (!d.ok || !d.state) return;
-        const st = d.state;
-        lastState = st;
-
-        if (st.matchId && st.matchId !== currentMatchId) {
-          currentMatchId = st.matchId;
-          displaySeconds = Number(st.timerSeconds ?? 60);
-        }
-
-        const serverSec = Number(st.timerSeconds ?? 0);
-        if (!st.timerRunning || Math.abs(displaySeconds - serverSec) > 3) {
-          displaySeconds = serverSec;
-        }
-        paintTimer();
-
-        const count = Number(st.submittedCount || 0);
-        const totalTxt = (count === 3 && st.total !== null) ? `${st.total} / 60` : "— / 60";
-        document.getElementById("judgeProgress").textContent = `Judges Submitted: ${count} / 3 | Total: ${totalTxt}`;
-      } catch (_) {}
-    }
-
-    setInterval(() => {
-      if (lastState && lastState.timerRunning && displaySeconds > 0) {
-        displaySeconds -= 1;
-        paintTimer();
-      }
-    }, 1000);
-
-    setInterval(poll, 3000);
-    poll();
-  </script>
-</body>
-</html>
