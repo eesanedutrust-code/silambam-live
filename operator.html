@@ -120,29 +120,38 @@
         return JSON.parse(text);
       } catch (_) {
         throw new Error(text.slice(0, 160) || "Invalid server response");
+      }
     }
 
     async function fetchCandidate() {
       const reg = document.getElementById("regInput").value.trim();
       if (!reg) return alert("Enter Reg No.");
-      const d = await callApi({ action: "get_candidate", reg });
-      if (!d.ok) return alert(d.message || "Candidate not found.");
-      currentCandidate = d.candidate || {};
-      document.getElementById("photo").src = currentCandidate.photo || "";
-      document.getElementById("cName").textContent = currentCandidate.name || "—";
-      document.getElementById("cEvent").textContent = "Event: " + (currentCandidate.event || "—");
-      document.getElementById("cMaster").textContent = "Master: " + (currentCandidate.master || "—");
-      document.getElementById("status").textContent = "Verified. Click Start Match.";
+      try {
+        const d = await callApi({ action: "get_candidate", reg });
+        if (!d.ok) return alert(d.message || "Candidate not found.");
+        currentCandidate = d.candidate || {};
+        document.getElementById("photo").src = currentCandidate.photo || "";
+        document.getElementById("cName").textContent = currentCandidate.name || "—";
+        document.getElementById("cEvent").textContent = "Event: " + (currentCandidate.event || "—");
+        document.getElementById("cMaster").textContent = "Master: " + (currentCandidate.master || "—");
+        document.getElementById("status").textContent = "Verified. Click Start Match.";
+      } catch (err) {
+        alert(err.message || "Fetch failed.");
+      }
     }
 
     async function startMatch() {
       if (!currentCandidate) return alert("Fetch candidate first.");
-      const d = await callApi({ action: "start_match", board, candidate: currentCandidate });
-      if (!d.ok) return alert(d.message || "Start match failed.");
-      displaySeconds = 60;
-      paintTimer();
-      document.getElementById("status").textContent = "Match started & synced to Judges + Display.";
-      poll();
+      try {
+        const d = await callApi({ action: "start_match", board, candidate: currentCandidate });
+        if (!d.ok) return alert(d.message || "Start match failed.");
+        displaySeconds = 60;
+        paintTimer();
+        document.getElementById("status").textContent = "Match started & synced to Judges + Display.";
+        poll();
+      } catch (err) {
+        alert(err.message || "Start match failed.");
+      }
     }
 
     async function timerCmd(cmd) {
@@ -150,11 +159,15 @@
         displaySeconds = 60;
         paintTimer();
       }
-      const d = await callApi({ action: "timer", board, cmd });
-      if (d.ok && d.state) {
-        lastState = d.state;
-        displaySeconds = Number(d.state.timerSeconds ?? 60);
-        paintTimer();
+      try {
+        const d = await callApi({ action: "timer", board, cmd });
+        if (d.ok && d.state) {
+          lastState = d.state;
+          displaySeconds = Number(d.state.timerSeconds ?? 60);
+          paintTimer();
+        }
+      } catch (err) {
+        alert(err.message || "Timer command failed.");
       }
     }
 
