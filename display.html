@@ -80,7 +80,7 @@
         }
 
         const cand = st.candidate || {};
-        if (cand.photo) document.getElementById("photo").src = cand.photo;
+        document.getElementById("photo").src = cand.photo || "";
         document.getElementById("name").textContent = cand.name || "—";
         document.getElementById("reg").textContent = cand.reg || "—";
         document.getElementById("event").textContent = cand.event || "State Silambam Tournament";
