@@ -18,7 +18,6 @@
       --muted: #94a3b8;
       --ok: #22c55e;
       --warn: #f59e0b;
-      --danger: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -80,6 +79,11 @@
     }
     .cand-name { font-size: 18px; font-weight: 800; }
     .cand-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(245, 185, 66, 0.14); color: var(--gold-2); border: 1px solid rgba(245, 185, 66, 0.35);
+      width: fit-content;
+    }
     .timer-num { font-family: 'Cinzel', serif; font-size: 56px; font-weight: 800; text-align: center; color: var(--gold-2); line-height: 1.05; }
     .timer-num.low { color: #fca5a5; }
     .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
@@ -111,7 +115,7 @@
         <div class="logo">S4</div>
         <div>
           <div class="title">Silambam Operator Console</div>
-          <div class="sub">Boards 1–4 • Flexible 3 / 5 Judge Panel</div>
+          <div class="sub">Boards 1–4 • Plain Start • Fetch Preview → Sync Judges</div>
         </div>
       </div>
       <div class="controls">
@@ -135,20 +139,24 @@
           <input id="regInput" type="text" placeholder="Register No (e.g. SIL-2027-188725)" onkeydown="if(event.key==='Enter')lookupCandidate()" />
           <button class="btn btn-gold" id="fetchBtn" onclick="lookupCandidate()">Fetch</button>
         </div>
+        <div class="badge" id="syncBadge">READY (PLAIN)</div>
         <div class="cand-box">
           <img id="candPhoto" src="" alt="" onerror="this.style.opacity='.2'" />
           <div>
             <div class="cand-name" id="candName">Waiting...</div>
-            <div class="cand-meta" id="candMeta">Reg: — • Master: — • Event: State Silambam Tournament</div>
+            <div class="cand-meta" id="candMeta">Reg: — • Master: — • Event: —</div>
           </div>
         </div>
-        <button class="btn btn-gold" id="startMatchBtn" onclick="startMatch()">Start Match on Active Board</button>
+        <div class="row">
+          <button class="btn btn-ok" style="flex:1" id="syncBtn" onclick="syncJudgesMatch()">Sync Judges</button>
+          <button class="btn btn-dark" onclick="clearBoardScreen()">Clear</button>
+        </div>
         <div class="msg" id="statusMsg"></div>
         <div class="quick-links" id="quickLinks"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">Arena Timer</div>
+        <div class="card-title">Arena Timer (60s)</div>
         <div class="timer-num" id="timerText">01:00</div>
         <div class="row">
           <button class="btn btn-ok" style="flex:1" onclick="controlTimer('start')">Start</button>
@@ -176,16 +184,17 @@
     const qs = new URLSearchParams(location.search);
     let activeBoard = Number(qs.get('board')) || 1;
     let judgeCount = 3;
-    let currentCandidate = null;
-    let previewLocked = false;
-    let isFetchingCandidate = false;
-    let isBusyAction = false;
 
-    // Local accurate countdown state
+    // Local-only preview (does NOT push to Judges/Scoreboard until Sync Judges)
+    let previewCandidate = null;
+    let isSyncedMatch = false;
+    let activeMatchId = '';
+    let isBusy = false;
+
+    // Exact 1-second timer
     let displaySeconds = 60;
     let timerRunning = false;
     let lastSyncPerf = performance.now();
-    let activeMatchId = '';
 
     function setActive(containerId, attr, val) {
       document.querySelectorAll(`#${containerId} button`).forEach(btn => {
@@ -197,6 +206,10 @@
       const el = document.getElementById('statusMsg');
       el.style.color = isErr ? '#fca5a5' : 'var(--gold-2)';
       el.textContent = t || '';
+    }
+
+    function setBadge(text) {
+      document.getElementById('syncBadge').textContent = text;
     }
 
     function renderQuickLinks() {
@@ -219,7 +232,6 @@
       el.classList.toggle('low', displaySeconds > 0 && displaySeconds <= 10);
     }
 
-    // Exact 1-second local tick
     setInterval(() => {
       if (!timerRunning) return;
       const nowPerf = performance.now();
@@ -232,6 +244,49 @@
       }
     }, 200);
 
+    function paintScores(scores, total, matchId) {
+      document.getElementById('matchInfo').textContent =
+        `MatchID: ${matchId || '—'} • Panel: ${judgeCount} Judges`;
+      const arr = Array.isArray(scores) ? scores : [];
+      document.getElementById('scoresGrid').innerHTML = Array.from({ length: judgeCount }, (_, i) => {
+        const val = arr[i];
+        const done = val !== null && val !== undefined && val !== '';
+        return `<div class="score-box ${done ? 'done' : ''}">
+          <div class="score-lbl">JUDGE ${i + 1}</div>
+          <div class="score-val">${done ? Number(val).toFixed(1) : '—'}</div>
+        </div>`;
+      }).join('');
+      document.getElementById('totalNum').textContent =
+        total !== null && total !== undefined ? Number(total).toFixed(1) : '—';
+    }
+
+    function resetToPlainScreen() {
+      previewCandidate = null;
+      isSyncedMatch = false;
+      activeMatchId = '';
+      displaySeconds = 60;
+      timerRunning = false;
+      paintTimer();
+      fillCandidate(null);
+      paintScores([], null, '');
+      setBadge('PLAIN / READY');
+    }
+
+    function fillCandidate(c) {
+      const data = c || {};
+      document.getElementById('candName').textContent = data.name || 'Waiting...';
+      document.getElementById('candMeta').textContent =
+        `Reg: ${data.reg || '—'} • Master: ${data.master || '—'} • Event: ${data.event || '—'}`;
+      const img = document.getElementById('candPhoto');
+      if (data.photo) {
+        img.src = data.photo;
+        img.style.opacity = '1';
+      } else {
+        img.removeAttribute('src');
+        img.style.opacity = '.2';
+      }
+    }
+
     async function postApi(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -243,56 +298,42 @@
       try {
         return JSON.parse(text);
       } catch (_) {
-        throw new Error('Invalid API response (check deployment access: Anyone)');
+        throw new Error('Invalid API response');
       }
     }
 
+    // Step 1: Fetch only previews locally; does NOT touch Judges/Scoreboard
     async function lookupCandidate() {
       const reg = document.getElementById('regInput').value.trim().toUpperCase();
       if (!reg) return setMsg('Register No enter pannunga.', true);
-      isFetchingCandidate = true;
-      setMsg('Fetching candidate...');
+      isBusy = true;
+      setMsg('Fetching preview...');
       try {
         const data = await postApi({ action: 'get_candidate', reg });
         if (data && data.ok && data.candidate) {
-          currentCandidate = data.candidate;
-          previewLocked = true;
-          fillCandidate(currentCandidate);
-          setMsg('Loaded: ' + (currentCandidate.name || reg) + ' — Click Start Match');
+          previewCandidate = data.candidate;
+          fillCandidate(previewCandidate);
+          setBadge('PREVIEW ONLY (NOT SYNCED)');
+          setMsg('Preview ready. Click Sync Judges to show all judges.');
         } else {
-          previewLocked = false;
-          currentCandidate = null;
+          previewCandidate = null;
           fillCandidate(null);
           setMsg((data && data.message) || ('Not found: ' + reg), true);
         }
       } catch (err) {
         setMsg(err.message || 'Fetch error', true);
       } finally {
-        isFetchingCandidate = false;
+        isBusy = false;
       }
     }
 
-    function fillCandidate(c) {
-      const data = c || {};
-      document.getElementById('candName').textContent = data.name || 'Waiting...';
-      document.getElementById('candMeta').textContent =
-        `Reg: ${data.reg || '—'} • Master: ${data.master || '—'} • Event: ${data.event || 'State Silambam Tournament'}`;
-      const img = document.getElementById('candPhoto');
-      if (data.photo) {
-        img.src = data.photo;
-        img.style.opacity = '1';
-      } else {
-        img.removeAttribute('src');
-        img.style.opacity = '.2';
-      }
-    }
-
-    async function startMatch() {
-      const reg = document.getElementById('regInput').value.trim().toUpperCase() || (currentCandidate && currentCandidate.reg);
-      if (!reg) return setMsg('Register No enter pannunga.', true);
-      const cand = (currentCandidate && currentCandidate.reg === reg) ? currentCandidate : { reg };
-      isBusyAction = true;
-      setMsg('Starting match...');
+    // Step 2: Sync Judges pushes candidate + panel size + fresh 60s timer to board
+    async function syncJudgesMatch() {
+      const reg = document.getElementById('regInput').value.trim().toUpperCase() || (previewCandidate && previewCandidate.reg);
+      if (!reg) return setMsg('First Fetch a Register No.', true);
+      const cand = (previewCandidate && previewCandidate.reg === reg) ? previewCandidate : { reg };
+      isBusy = true;
+      setMsg('Syncing to Judges & Scoreboard...');
       try {
         const data = await postApi({
           action: 'start_match',
@@ -301,22 +342,38 @@
           judgeCount,
           prefix: 'B' + activeBoard
         });
-        if (data && data.ok) {
-          previewLocked = false;
-          setMsg(`Match started on Board ${activeBoard} (${judgeCount} Judges).`);
-          renderState(data.state, true);
+        if (data && data.ok && data.state) {
+          isSyncedMatch = true;
+          previewCandidate = null;
+          activeMatchId = data.state.matchId || '';
+          displaySeconds = 60;
+          timerRunning = false;
+          paintTimer();
+          fillCandidate(data.state.candidate);
+          paintScores(data.state.scores, data.state.total, activeMatchId);
+          setBadge(`SYNCED • BOARD ${activeBoard} • ${judgeCount}J`);
+          setMsg('Synced to all Judges & Scoreboard. Ready to Start Timer.');
         } else {
-          setMsg((data && data.message) || 'Failed to start match', true);
+          setMsg((data && data.message) || 'Sync failed', true);
         }
       } catch (err) {
-        setMsg(err.message || 'Start error', true);
+        setMsg(err.message || 'Sync error', true);
       } finally {
-        isBusyAction = false;
+        isBusy = false;
       }
     }
 
+    function clearBoardScreen() {
+      document.getElementById('regInput').value = '';
+      resetToPlainScreen();
+      setMsg('Screen cleared.');
+    }
+
     async function controlTimer(cmd) {
-      isBusyAction = true;
+      if (!isSyncedMatch && cmd === 'start') {
+        return setMsg('First click Sync Judges, then Start Timer.', true);
+      }
+      isBusy = true;
       try {
         if (cmd === 'start') {
           if (displaySeconds <= 0) displaySeconds = 60;
@@ -332,105 +389,64 @@
           paintTimer();
         }
 
-        const data = await postApi({
-          action: 'timer',
-          board: activeBoard,
-          command: cmd,
-          seconds: 60
-        });
-        if (data && data.ok && data.state) renderState(data.state, false);
+        const data = await postApi({ action: 'timer', board: activeBoard, command: cmd, seconds: 60 });
+        if (data && data.ok && data.state) {
+          const s = data.state;
+          const sSec = Math.max(0, Number(s.timerSeconds ?? 60));
+          if (!timerRunning || !s.timerRunning || Math.abs(sSec - displaySeconds) > 1.5) {
+            displaySeconds = sSec;
+            timerRunning = Boolean(s.timerRunning);
+            lastSyncPerf = performance.now();
+            paintTimer();
+          }
+        }
       } catch (err) {
         setMsg(err.message || 'Timer error', true);
       } finally {
-        isBusyAction = false;
+        isBusy = false;
       }
     }
 
-    function renderState(state, forceCandidate) {
-      if (!state) return;
-      judgeCount = Number(state.judgeCount || 3) === 5 ? 5 : 3;
-      setActive('judgeSeg', 'j', judgeCount);
-      renderQuickLinks();
-
-      const incomingMatchId = state.matchId || '';
-      const matchChanged = incomingMatchId && incomingMatchId !== activeMatchId;
-      activeMatchId = incomingMatchId;
-
-      if (forceCandidate || matchChanged) {
-        previewLocked = false;
-      }
-
-      if (!previewLocked && state.candidate && (state.candidate.name || state.matchId)) {
-        currentCandidate = state.candidate;
-        fillCandidate(state.candidate);
-      }
-
-      // Sync timer only when not running locally or drift > 1.5s
-      const serverSec = Math.max(0, Number(state.timerSeconds ?? 60));
-      const serverRunning = Boolean(state.timerRunning);
-      if (!timerRunning || !serverRunning || Math.abs(serverSec - displaySeconds) > 1.5 || matchChanged) {
-        displaySeconds = serverSec;
-        timerRunning = serverRunning;
-        lastSyncPerf = performance.now();
-        paintTimer();
-      }
-
-      document.getElementById('matchInfo').textContent =
-        `MatchID: ${state.matchId || '—'} • Panel: ${judgeCount} Judges`;
-
-      const scores = Array.isArray(state.scores) ? state.scores : [];
-      document.getElementById('scoresGrid').innerHTML = Array.from({ length: judgeCount }, (_, i) => {
-        const val = scores[i];
-        const done = val !== null && val !== undefined && val !== '';
-        return `<div class="score-box ${done ? 'done' : ''}">
-          <div class="score-lbl">JUDGE ${i + 1}</div>
-          <div class="score-val">${done ? Number(val).toFixed(1) : '—'}</div>
-        </div>`;
-      }).join('');
-
-      document.getElementById('totalNum').textContent =
-        state.total !== null && state.total !== undefined ? Number(state.total).toFixed(1) : '—';
-    }
-
-    async function pollState() {
-      if (isFetchingCandidate || isBusyAction) return;
+    // Only pull live scores for an ALREADY-SYNCED active match; never pull stale old candidate on load
+    async function pollScoresOnly() {
+      if (isBusy || !isSyncedMatch || !activeMatchId) return;
       try {
         const data = await postApi({ action: 'get_state', board: activeBoard });
-        if (data && data.ok && data.state) renderState(data.state, false);
+        if (!data || !data.ok || !data.state) return;
+        const s = data.state;
+        if (s.matchId !== activeMatchId) return;
+        judgeCount = Number(s.judgeCount || judgeCount) === 5 ? 5 : 3;
+        setActive('judgeSeg', 'j', judgeCount);
+        renderQuickLinks();
+        paintScores(s.scores, s.total, s.matchId);
       } catch (_) {}
     }
 
     document.querySelectorAll('#boardSeg button').forEach(btn => {
-      btn.onclick = async () => {
+      btn.onclick = () => {
         activeBoard = Number(btn.dataset.b);
         setActive('boardSeg', 'b', activeBoard);
-        previewLocked = false;
-        activeMatchId = '';
         renderQuickLinks();
-        await pollState();
+        resetToPlainScreen();
+        setMsg(`Board ${activeBoard} selected (plain).`);
       };
     });
 
     document.querySelectorAll('#judgeSeg button').forEach(btn => {
-      btn.onclick = async () => {
+      btn.onclick = () => {
         judgeCount = Number(btn.dataset.j) === 5 ? 5 : 3;
         setActive('judgeSeg', 'j', judgeCount);
         renderQuickLinks();
-        try {
-          const data = await postApi({ action: 'set_judge_count', board: activeBoard, judgeCount });
-          if (data && data.ok && data.state) renderState(data.state, false);
-        } catch (err) {
-          setMsg(err.message || 'Panel update error', true);
-        }
+        paintScores([], null, activeMatchId);
       };
     });
 
+    // Always start PLAIN on open / hard refresh
     setActive('boardSeg', 'b', activeBoard);
     setActive('judgeSeg', 'j', judgeCount);
     renderQuickLinks();
-    paintTimer();
-    pollState();
-    setInterval(pollState, 3000);
+    resetToPlainScreen();
+    setInterval(pollScoresOnly, 2500);
   </script>
 </body>
 </html>
