@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Silambam Judge Console</title>
+  <title>Silambam Judge Console — படிவம்-1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Noto+Sans+Tamil:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -33,6 +33,7 @@
       padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .timer { font-family: 'Cinzel', serif; font-size: 32px; font-weight: 800; color: var(--gold-2); }
+    .timer.low { color: #fca5a5; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
       padding: 16px; display: grid; gap: 10px;
@@ -57,28 +58,22 @@
     }
     .tab.active { background: linear-gradient(135deg, var(--gold), #d97706); color: #090b10; border-color: transparent; }
 
-    /* Accordion sections - sticky open until user clicks header */
-    .acc { border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); overflow: hidden; }
-    .acc-hdr {
-      width: 100%; border: 0; background: transparent; color: var(--text);
-      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
-      font-weight: 800; font-size: 15px; cursor: pointer; text-align: left;
+    .sec-title {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 15px; font-weight: 800; color: var(--gold-2);
+      padding: 6px 2px; border-bottom: 1px solid var(--border);
     }
-    .acc-hdr.penalty { color: #fca5a5; }
-    .acc-pill {
-      font-size: 12px; padding: 4px 10px; border-radius: 999px;
-      background: rgba(255,255,255,0.08); color: var(--gold-2); font-weight: 800;
+    .sec-title.pen { color: #fca5a5; }
+    .sec-pill {
+      font-size: 12px; padding: 3px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: var(--text);
     }
-    .acc-body { display: none; padding: 0 12px 12px; gap: 8px; }
-    .acc.open .acc-body { display: grid; }
-    .acc.open .acc-hdr { border-bottom: 1px solid var(--border); margin-bottom: 10px; }
-
     .item {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: rgba(7, 10, 18, 0.55); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 13px;
     }
     .item.checked { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.08); }
-    .item.pen-checked { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.1); }
+    .item.pen-checked { border-color: rgba(239, 68, 68, 0.65); background: rgba(239, 68, 68, 0.12); }
     .item label { display: flex; align-items: center; justify-content: space-between; width: 100%; cursor: pointer; font-weight: 700; font-size: 14px; }
     .item-right { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 13px; color: var(--gold-2); }
     .item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); cursor: pointer; }
@@ -95,7 +90,7 @@
     <div class="topbar">
       <div>
         <div style="font-size:18px;font-weight:800;">Silambam Judge Console</div>
-        <div style="font-size:12px;color:var(--muted);" id="boardTag">Board 1 • Judge 1</div>
+        <div style="font-size:12px;color:var(--muted);" id="boardTag">Board 1 • Judge 1 • Synced: Waiting</div>
       </div>
       <div class="timer" id="timerText">01:00</div>
     </div>
@@ -126,71 +121,52 @@
     </div>
 
     <div class="tabs">
-      <button class="tab active" id="tabForm1" onclick="switchTab('form1')">படிவம்-1 Checklist</button>
-      <button class="tab" id="tabQuick" onclick="switchTab('quick')">Quick Score (0–20)</button>
+      <button type="button" class="tab active" id="tabForm1" onclick="switchTab('form1')">படிவம்-1 Checklist</button>
+      <button type="button" class="tab" id="tabQuick" onclick="switchTab('quick')">Quick Score (0–20)</button>
     </div>
 
     <div class="card" id="panelForm1">
-      <div class="acc open" data-sec="por">
-        <button type="button" class="acc-hdr" onclick="toggleSection('por')">
-          <span>போர் சிலம்பம்</span>
-          <span class="acc-pill" id="pill-por">0.0 / 4</span>
-        </button>
-        <div class="acc-body">
-          <div class="item"><label><span>வணக்கமுறை</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="por"></span></label></div>
-          <div class="item"><label><span>வாள் / அனுப்பு (1)</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="por"></span></label></div>
-          <div class="item"><label><span>வாள் / அனுப்பு (2)</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="por"></span></label></div>
-          <div class="item"><label><span>கோடு / சுற்று</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="por"></span></label></div>
-        </div>
-      </div>
+      <div class="sec-title"><span>போர் சிலம்பம்</span><span class="sec-pill" id="pill-por">0.0 / 6</span></div>
+      <div class="item"><label><span>வணங்கும் முறை</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-sec="por" data-v="1"></span></label></div>
+      <div class="item"><label><span>வாரல் / அறுப்பு</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-sec="por" data-v="1"></span></label></div>
+      <div class="item"><label><span>வெட்டு / குத்து</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-sec="por" data-v="1"></span></label></div>
+      <div class="item"><label><span>உடான் / பஸ்கி</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="por" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>தக்கி</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="por" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>செண்டிப்பு</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="por" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>கிருக்கி</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="por" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>பிரலை</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="por" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>படைவீச்சு</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="por" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>தடைகள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="por" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>பம்மல்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="por" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>பதுங்கல்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="por" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>பாய்ச்சல் / துள்ளி எழுதல்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="por" data-v="0.5"></span></label></div>
 
-      <div class="acc" data-sec="alangaram">
-        <button type="button" class="acc-hdr" onclick="toggleSection('alangaram')">
-          <span>அலங்கார சிலம்பம்</span>
-          <span class="acc-pill" id="pill-alangaram">0.0 / 5</span>
-        </button>
-        <div class="acc-body">
-          <div class="item"><label><span>உடல் / பணிவு</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-v="0.5" data-sec="alangaram"></span></label></div>
-          <div class="item"><label><span>தங்கி</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-v="0.5" data-sec="alangaram"></span></label></div>
-          <div class="item"><label><span>செண்டிப்பு</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-v="0.5" data-sec="alangaram"></span></label></div>
-          <div class="item"><label><span>விருத்தி</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-v="0.5" data-sec="alangaram"></span></label></div>
-          <div class="item"><label><span>பின்னல்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-v="0.5" data-sec="alangaram"></span></label></div>
-          <div class="item"><label><span>பாய்ச்சல்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-v="0.5" data-sec="alangaram"></span></label></div>
-          <div class="item"><label><span>தகைல்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-v="0.5" data-sec="alangaram"></span></label></div>
-          <div class="item"><label><span>பல்லம்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-v="0.5" data-sec="alangaram"></span></label></div>
-          <div class="item"><label><span>புகழ்கள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-v="0.5" data-sec="alangaram"></span></label></div>
-          <div class="item"><label><span>பாய்ச்சல் / துள்ளி எழ்தல்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-v="0.5" data-sec="alangaram"></span></label></div>
-        </div>
-      </div>
+      <div class="sec-title" style="margin-top:8px;"><span>அலங்கார சிலம்பம்</span><span class="sec-pill" id="pill-ala">0.0 / 7</span></div>
+      <div class="item"><label><span>வாரல் வகை சுற்றுகள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="ala" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>அறுப்பு வகை சுற்றுகள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="ala" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>வெட்டு வகை சுற்றுகள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="ala" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>இரட்டை கை நடுக்கம்பு சுற்றுகள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="ala" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>முன்/பின் சக்கரசுற்றுகள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="ala" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>தலை முன்/பின் சுற்றுகள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="ala" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>இடுப்பு முன்/பின் சுற்றுகள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="ala" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>நான்கு வீடு ஏற்ற / இறக்க சுற்றுகள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="ala" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>நெஞ்சில் உருட்டு சுற்றுகள்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="ala" data-v="0.5"></span></label></div>
+      <div class="item"><label><span>கால் உள்வாங்கி சுற்றுதல்</span><span class="item-right">+0.5 <input type="checkbox" class="base-chk" data-sec="ala" data-v="0.5"></span></label></div>
 
-      <div class="acc" data-sec="skill">
-        <button type="button" class="acc-hdr" onclick="toggleSection('skill')">
-          <span>செயல்திறன்</span>
-          <span class="acc-pill" id="pill-skill">0.0 / 7</span>
-        </button>
-        <div class="acc-body">
-          <div class="item"><label><span>வேகம் / SPEED</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="skill"></span></label></div>
-          <div class="item"><label><span>பலம் / POWER</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="skill"></span></label></div>
-          <div class="item"><label><span>நெகிழ்வு / FLEXIBILITY</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="skill"></span></label></div>
-          <div class="item"><label><span>தாங்கும் திறன் / ENDURANCE</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="skill"></span></label></div>
-          <div class="item"><label><span>ஒருங்கிணைப்பு / COORDINATION</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="skill"></span></label></div>
-          <div class="item"><label><span>கவனம்</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="skill"></span></label></div>
-          <div class="item"><label><span>ஒழுக்கம்</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-v="1" data-sec="skill"></span></label></div>
-        </div>
-      </div>
+      <div class="sec-title" style="margin-top:8px;"><span>செயல் திறன்</span><span class="sec-pill" id="pill-skill">0.0 / 7</span></div>
+      <div class="item"><label><span>வேகம் / SPEED</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-sec="skill" data-v="1"></span></label></div>
+      <div class="item"><label><span>பலம் / POWER</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-sec="skill" data-v="1"></span></label></div>
+      <div class="item"><label><span>நளினம் / FLEXIBILITY</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-sec="skill" data-v="1"></span></label></div>
+      <div class="item"><label><span>தாங்கும் திறன் / ENDURANCE</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-sec="skill" data-v="1"></span></label></div>
+      <div class="item"><label><span>ஒருங்கிணைப்பு / COORDINATION</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-sec="skill" data-v="1"></span></label></div>
+      <div class="item"><label><span>கர்ணம்</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-sec="skill" data-v="1"></span></label></div>
+      <div class="item"><label><span>ஒழுக்கம்</span><span class="item-right">+1 <input type="checkbox" class="base-chk" data-sec="skill" data-v="1"></span></label></div>
 
-      <div class="acc" data-sec="penalty">
-        <button type="button" class="acc-hdr penalty" onclick="toggleSection('penalty')">
-          <span>அபராத மதிப்பெண்கள் (Penalty)</span>
-          <span class="acc-pill" id="pill-penalty">-0.0 / -4</span>
-        </button>
-        <div class="acc-body">
-          <div class="item"><label><span>கம்பு கீழே விழுதல்</span><span class="item-right">-1 <input type="checkbox" class="pen-chk" data-v="1" data-sec="penalty"></span></label></div>
-          <div class="item"><label><span>எல்லை கோடு தாண்டுதல்</span><span class="item-right">-1 <input type="checkbox" class="pen-chk" data-v="1" data-sec="penalty"></span></label></div>
-          <div class="item"><label><span>காலம் தாழ்த்தல்</span><span class="item-right">-1 <input type="checkbox" class="pen-chk" data-v="1" data-sec="penalty"></span></label></div>
-          <div class="item"><label><span>விதிமீறல்</span><span class="item-right">-1 <input type="checkbox" class="pen-chk" data-v="1" data-sec="penalty"></span></label></div>
-        </div>
-      </div>
+      <div class="sec-title pen" style="margin-top:8px;"><span>அபராத மதிப்பெண்கள்</span><span class="sec-pill" id="pill-pen">-0.0</span></div>
+      <div class="item"><label><span>கம்பை தரையில் தட்டுதல்</span><span class="item-right">-1 <input type="checkbox" class="pen-chk" data-v="1"></span></label></div>
+      <div class="item"><label><span>கம்பை தவற விடுதல்</span><span class="item-right">-1 <input type="checkbox" class="pen-chk" data-v="1"></span></label></div>
+      <div class="item"><label><span>ஆடுகளத்தை விட்டு கம்பு வெளியே செல்லுதல்</span><span class="item-right">-2 <input type="checkbox" class="pen-chk" data-v="2"></span></label></div>
+      <div class="item"><label><span>வீரர் களத்தை விட்டு சென்றார்</span><span class="item-right">-2 <input type="checkbox" class="pen-chk" data-v="2"></span></label></div>
     </div>
 
     <div class="card" id="panelQuick" style="display:none;">
@@ -205,7 +181,7 @@
         </div>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-dark" onclick="clearScore()">Clear</button>
-          <button type="button" class="btn btn-gold" onclick="submitScore()">Submit</button>
+          <button type="button" class="btn btn-gold" id="submitBtn" onclick="submitScore()">Submit Total</button>
         </div>
       </div>
       <div class="msg" id="statusMsg"></div>
@@ -218,61 +194,68 @@
     let board = Number(qs.get('board')) || 1;
     let judge = Number(qs.get('judge')) || 1;
     let activeTab = 'form1';
+    let currentMatchId = '';
     let pollSeq = 0;
 
-    // Manual accordion toggle ONLY (never auto-closes on checkbox change)
-    function toggleSection(sec) {
-      const box = document.querySelector(`.acc[data-sec="${sec}"]`);
-      if (box) box.classList.toggle('open');
+    let displaySec = 60;
+    let timerRunning = false;
+    let lastPerf = performance.now();
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec || 0)));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
-    function recalcForm1() {
-      const caps = { por: 4, alangaram: 5, skill: 7 };
-      const sums = { por: 0, alangaram: 0, skill: 0 };
+    function paintTimer() {
+      const el = document.getElementById('timerText');
+      el.textContent = formatTime(displaySec);
+      el.classList.toggle('low', displaySec > 0 && displaySec <= 10);
+    }
 
-      document.querySelectorAll('.base-chk').forEach(chk => {
-        const row = chk.closest('.item');
-        row.classList.toggle('checked', chk.checked);
-        if (chk.checked) {
-          const sec = chk.dataset.sec;
-          sums[sec] = (sums[sec] || 0) + Number(chk.dataset.v || 0);
-        }
-      });
-
-      let penSum = 0;
-      document.querySelectorAll('.pen-chk').forEach(chk => {
-        const row = chk.closest('.item');
-        row.classList.toggle('pen-checked', chk.checked);
-        if (chk.checked) penSum += Number(chk.dataset.v || 0);
-      });
-
-      const porScore = Math.min(caps.por, sums.por);
-      const alaScore = Math.min(caps.alangaram, sums.alangaram);
-      const skillScore = Math.min(caps.skill, sums.skill);
-      const penScore = Math.min(4, penSum);
-
-      document.getElementById('pill-por').textContent = `${porScore.toFixed(1)} / 4`;
-      document.getElementById('pill-alangaram').textContent = `${alaScore.toFixed(1)} / 5`;
-      document.getElementById('pill-skill').textContent = `${skillScore.toFixed(1)} / 7`;
-      document.getElementById('pill-penalty').textContent = `-${penScore.toFixed(1)} / -4`;
-
-      const baseTotal = porScore + alaScore + skillScore;
-      const finalTotal = Math.max(0, Math.min(20, baseTotal - penScore));
-
-      document.getElementById('summaryLine').textContent =
-        `Base ${baseTotal.toFixed(1)} • Pen -${penScore.toFixed(1)} • Total ${finalTotal.toFixed(1)}`;
-
-      if (activeTab === 'form1') {
-        document.getElementById('scorePreview').textContent = finalTotal.toFixed(1);
+    setInterval(() => {
+      if (!timerRunning) return;
+      const nowP = performance.now();
+      const diff = Math.floor((nowP - lastPerf) / 1000);
+      if (diff >= 1) {
+        displaySec = Math.max(0, displaySec - diff);
+        lastPerf += diff * 1000;
+        if (displaySec <= 0) timerRunning = false;
+        paintTimer();
       }
-      return finalTotal;
+    }, 200);
+
+    function recalcForm1() {
+      const sums = { por: 0, ala: 0, skill: 0 };
+      document.querySelectorAll('.base-chk').forEach(chk => {
+        chk.closest('.item').classList.toggle('checked', chk.checked);
+        if (chk.checked) sums[chk.dataset.sec] += Number(chk.dataset.v || 0);
+      });
+
+      let pen = 0;
+      document.querySelectorAll('.pen-chk').forEach(chk => {
+        chk.closest('.item').classList.toggle('pen-checked', chk.checked);
+        if (chk.checked) pen += Number(chk.dataset.v || 0);
+      });
+
+      const por = Math.min(6, sums.por);
+      const ala = Math.min(7, sums.ala);
+      const skill = Math.min(7, sums.skill);
+
+      document.getElementById('pill-por').textContent = `${por.toFixed(1)} / 6`;
+      document.getElementById('pill-ala').textContent = `${ala.toFixed(1)} / 7`;
+      document.getElementById('pill-skill').textContent = `${skill.toFixed(1)} / 7`;
+      document.getElementById('pill-pen').textContent = `-${pen.toFixed(1)}`;
+
+      const base = por + ala + skill;
+      const total = Math.max(0, Math.min(20, base - pen));
+      document.getElementById('summaryLine').textContent =
+        `Base ${base.toFixed(1)} • Pen -${pen.toFixed(1)} • Total ${total.toFixed(1)}`;
+      if (activeTab === 'form1') document.getElementById('scorePreview').textContent = total.toFixed(1);
+      return total;
     }
 
     document.querySelectorAll('.base-chk, .pen-chk').forEach(chk => {
-      chk.addEventListener('change', (e) => {
-        e.stopPropagation();
-        recalcForm1();
-      });
+      chk.addEventListener('change', recalcForm1);
     });
 
     function switchTab(tab) {
@@ -281,9 +264,8 @@
       document.getElementById('tabQuick').classList.toggle('active', tab === 'quick');
       document.getElementById('panelForm1').style.display = tab === 'form1' ? 'grid' : 'none';
       document.getElementById('panelQuick').style.display = tab === 'quick' ? 'grid' : 'none';
-      if (tab === 'form1') {
-        recalcForm1();
-      } else {
+      if (tab === 'form1') recalcForm1();
+      else {
         const v = Number(document.getElementById('quickScore').value || 0);
         document.getElementById('scorePreview').textContent = isNaN(v) ? '0.0' : v.toFixed(1);
       }
@@ -306,8 +288,7 @@
 
     function setCandidateVisual(cand, matchId) {
       const img = document.getElementById('candPhoto');
-      const hasMatch = Boolean(matchId && cand && cand.name);
-      if (!hasMatch) {
+      if (!matchId || !cand || !cand.name) {
         resetCandidateVisual();
         return;
       }
@@ -323,11 +304,6 @@
         img.removeAttribute('src');
         img.classList.remove('show');
       }
-    }
-
-    function formatTime(sec) {
-      const s = Math.max(0, Math.floor(Number(sec || 0)));
-      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
     async function postApi(payload) {
@@ -349,7 +325,9 @@
       try {
         const data = await postApi({ action: 'score', board, judge, score });
         document.getElementById('statusMsg').textContent =
-          data && data.ok ? `Submitted: ${score.toFixed(1)} (Board ${board}, Judge ${judge})` : (data.message || 'Error');
+          data && data.ok
+            ? `Total Submitted: ${score.toFixed(1)} (Board ${board}, Judge ${judge})`
+            : (data.message || 'Submit failed');
       } catch (e) {
         document.getElementById('statusMsg').textContent = e.message || 'Submit error';
       }
@@ -363,8 +341,25 @@
         if (seq !== pollSeq || reqBoard !== board) return;
         if (!data || !data.ok || !data.state) return;
         const st = data.state;
-        document.getElementById('timerText').textContent = formatTime(st.timerSeconds);
-        setCandidateVisual(st.candidate, st.matchId);
+
+        const matchId = st.matchId || '';
+        if (matchId && matchId !== currentMatchId) {
+          currentMatchId = matchId;
+          clearScore();
+        }
+        document.getElementById('boardTag').textContent =
+          `Board ${board} • Judge ${judge} • ${matchId ? 'Synced' : 'Waiting'}`;
+
+        setCandidateVisual(st.candidate, matchId);
+
+        const sSec = Math.max(0, Number(st.timerSeconds ?? 60));
+        const sRun = Boolean(st.timerRunning);
+        if (!timerRunning || !sRun || Math.abs(sSec - displaySec) > 1.5) {
+          displaySec = sSec;
+          timerRunning = sRun;
+          lastPerf = performance.now();
+          paintTimer();
+        }
       } catch (_) {}
     }
 
@@ -372,17 +367,16 @@
     const judgeSel = document.getElementById('judgeSelect');
     boardSel.value = String(board);
     judgeSel.value = String(judge);
-    document.getElementById('boardTag').textContent = `Board ${board} • Judge ${judge}`;
 
     boardSel.onchange = () => {
       board = Number(boardSel.value);
-      document.getElementById('boardTag').textContent = `Board ${board} • Judge ${judge}`;
+      currentMatchId = '';
       resetCandidateVisual();
+      clearScore();
       pollBoard();
     };
     judgeSel.onchange = () => {
       judge = Number(judgeSel.value);
-      document.getElementById('boardTag').textContent = `Board ${board} • Judge ${judge}`;
       pollBoard();
     };
 
@@ -392,6 +386,7 @@
     });
 
     recalcForm1();
+    paintTimer();
     resetCandidateVisual();
     pollBoard();
     setInterval(pollBoard, 2500);
