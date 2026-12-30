@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Silambam Judge Pad — படிவம்-1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: rgba(17, 22, 36, 0.94);
+      --card-2: rgba(27, 34, 54, 0.92);
+      --border: rgba(255, 255, 255, 0.11);
+      --gold: #f5b942;
+      --gold-2: #ffe08a;
+      --text: #f5f7fb;
+      --muted: #98a2b3;
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+      background:
+        radial-gradient(700px 400px at 50% -10%, rgba(245, 185, 66, 0.2), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 12px 118px;
+      display: flex;
+      justify-content: center;
+    }
+    .app { width: 100%; max-width: 520px; display: grid; gap: 10px; align-content: start; }
+    .header {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .tag {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+      color: #090b10; background: linear-gradient(135deg, var(--gold), #d97706);
+      padding: 6px 11px; border-radius: 999px;
+    }
+    .timer { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; color: var(--gold-2); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 13px;
+    }
+    .cand { display: flex; gap: 11px; align-items: center; }
+    .cand img {
+      width: 56px; height: 56px; border-radius: 14px; object-fit: cover;
+      border: 1px solid rgba(245,185,66,0.35); background: #121726;
+    }
+    .cand-name { font-size: 16px; font-weight: 800; }
+    .cand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    select {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 11px; font-size: 13px; font-weight: 700;
+    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); padding: 5px; border-radius: 14px; border: 1px solid var(--border); }
+    .tab-btn {
+      border: 0; border-radius: 10px; padding: 10px; font-weight: 800; font-size: 13px;
+      background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, var(--gold), #d97706); color: #090b10; }
+    details.sec {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+    }
+    details.sec[open] summary { border-bottom: 1px solid var(--border); }
+    summary {
+      list-style: none; cursor: pointer; padding: 13px 15px; display: flex;
+      align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 14px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .sec-badge {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px; font-weight: 800;
+      background: rgba(245,185,66,0.15); color: var(--gold-2); border: 1px solid rgba(245,185,66,0.35);
+    }
+    .sec-badge.pen {
+      background: rgba(239,68,68,0.15); color: #fca5a5; border-color: rgba(239,68,68,0.35);
+    }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer;
+    }
+    .item-row:last-child { border-bottom: 0; }
+    .item-row.checked { background: rgba(34, 197, 94, 0.1); }
+    .item-row.checked.penalty { background: rgba(239, 68, 68, 0.14); }
+    .item-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+    .item-right { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .pts { font-size: 12px; font-weight: 800; color: var(--gold-2); min-width: 34px; text-align: right; }
+    .pts.pen { color: #fca5a5; }
+    .chk {
+      width: 24px; height: 24px; border-radius: 7px; border: 2px solid rgba(255,255,255,0.28);
+      display: grid; place-items: center; font-size: 14px; font-weight: 900;
+    }
+    .item-row.checked .chk { background: var(--ok); border-color: var(--ok); color: #052e16; }
+    .item-row.checked.penalty .chk { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .quick-box { text-align: center; padding: 14px; }
+    .quick-num { font-size: 52px; font-weight: 800; color: var(--gold-2); margin: 6px 0 12px; }
+    .stepper { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .step-btn { padding: 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 18px; font-weight: 800; }
+    .sticky-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: rgba(9, 12, 22, 0.96); backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(245,185,66,0.3); padding: 10px 14px;
+      display: flex; justify-content: center;
+    }
+    .sticky-inner {
+      width: 100%; max-width: 520px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .tot-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .tot-val { font-size: 26px; font-weight: 800; color: var(--gold-2); line-height: 1; }
+    .tot-sub { font-size: 11px; color: #86efac; }
+    .actions { display: flex; gap: 8px; }
+    .btn-clear {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      border-radius: 14px; padding: 13px 14px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn-submit {
+      border: 0; background: linear-gradient(135deg, var(--gold), #d97706); color: #090b10;
+      border-radius: 14px; padding: 13px 18px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50;
+      background: #111827; color: #fef08a; border: 1px solid rgba(245,185,66,0.5);
+      padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <div class="app">
+    <div class="header">
+      <div class="tag" id="badgeText">BOARD 1 • JUDGE 1</div>
+      <div class="timer" id="timerText">01:00</div>
+    </div>
+
+    <div class="card">
+      <div class="cand">
+        <img id="candPhoto" src="" alt="" onerror="this.style.opacity='.2'" />
+        <div>
+          <div class="cand-name" id="candName">Waiting...</div>
+          <div class="cand-sub" id="candSub">Match: — • Event: —</div>
+        </div>
+      </div>
+      <div class="select-row">
+        <select id="boardSel">
+          <option value="1">Board 1</option><option value="2">Board 2</option>
+          <option value="3">Board 3</option><option value="4">Board 4</option>
+        </select>
+        <select id="judgeSel">
+          <option value="1">Judge 1</option><option value="2">Judge 2</option>
+          <option value="3">Judge 3</option><option value="4">Judge 4</option><option value="5">Judge 5</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabForm" onclick="switchTab('form')">படிவம்-1 Checklist</button>
+      <button class="tab-btn" id="tabQuick" onclick="switchTab('quick')">Quick Score (0–20)</button>
+    </div>
+
+    <div id="formView" style="display:grid;gap:10px;"></div>
+
+    <div class="card quick-box" id="quickView" style="display:none;">
+      <div style="font-size:12px;color:var(--muted);font-weight:700;">MANUAL SCORE (0–20)</div>
+      <div class="quick-num" id="quickNum">15.0</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="stepQuick(-0.5)">− 0.5</button>
+        <button class="step-btn" onclick="stepQuick(0.5)">+ 0.5</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div>
+        <div class="tot-lbl">NET TOTAL (MAX 20)</div>
+        <div class="tot-val" id="netTotal">0.0</div>
+        <div class="tot-sub" id="breakdownText">Raw: 0 • Pen: 0</div>
+      </div>
+      <div class="actions">
+        <button class="btn-clear" onclick="clearTicks()">Clear</button>
+        <button class="btn-submit" id="submitBtn" onclick="submitScore()">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYED_WEB_APP_ID/exec'; // உங்க Web App URL போடுங்க
+    const qs = new URLSearchParams(location.search);
+    let board = Number(qs.get('board')) || 1;
+    let judge = Number(qs.get('judge')) || 1;
+    let mode = 'form';
+    let quickScore = 15.0;
+    const checked = new Set();
+
+    const SECTIONS = [
+      {
+        id: 'war', title: 'போர் சிலம்பம்', cap: 6, penalty: false, open: true,
+        items: [
+          ['w1', 'வணங்கும் முறை', 1],
+          ['w2', 'வாரல் / அறுப்பு (1)', 1],
+          ['w3', 'வாரல் / அறுப்பு (2)', 1],
+          ['w4', 'வெட்டு / குத்து', 1],
+          ['w5', 'உடான் / பஸ்கி', 0.5],
+          ['w6', 'தக்கி', 0.5],
+          ['w7', 'செண்டிப்பு', 0.5],
+          ['w8', 'கிருக்கி', 0.5],
+          ['w9', 'பிரலை', 0.5],
+          ['w10', 'படைவீச்சு', 0.5],
+          ['w11', 'தடைகள்', 0.5],
+          ['w12', 'பம்மல்', 0.5],
+          ['w13', 'பதுங்கல்', 0.5],
+          ['w14', 'பாய்ச்சல் / துள்ளி எழுதல்', 0.5]
+        ]
+      },
+      {
+        id: 'decor', title: 'அலங்கார சிலம்பம்', cap: 5, penalty: false, open: false,
+        items: [
+          ['d1', 'வாரல் வகை சுற்றுகள்', 0.5],
+          ['d2', 'அறுப்பு வகை சுற்றுகள்', 0.5],
+          ['d3', 'வெட்டு வகை சுற்றுகள்', 0.5],
+          ['d4', 'இரட்டை கை நடுக்கம்பு சுற்றுகள்', 0.5],
+          ['d5', 'முன்/பின் சக்கரசுற்றுகள்', 0.5],
+          ['d6', 'தலை முன்/பின் சுற்றுகள்', 0.5],
+          ['d7', 'இடுப்பு முன்/பின் சுற்றுகள்', 0.5],
+          ['d8', 'நான்கு வீடு ஏற்ற / இறக்க சுற்றுகள்', 0.5],
+          ['d9', 'நெஞ்சில் உருட்டு சுற்றுகள்', 0.5],
+          ['d10', 'கால் உள்வாங்கி சுற்றுதல்', 0.5]
+        ]
+      },
+      {
+        id: 'skill', title: 'செயல் திறன்', cap: 7, penalty: false, open: false,
+        items: [
+          ['s1', 'வேகம் / SPEED', 1],
+          ['s2', 'பலம் / POWER', 1],
+          ['s3', 'நளினம் / FLEXIBILITY', 1],
+          ['s4', 'தாங்கும் திறன் / ENDURANCE', 1],
+          ['s5', 'ஒருங்கிணைப்பு / COORDINATION', 1],
+          ['s6', 'கர்ணம்', 1],
+          ['s7', 'ஒழுக்கம்', 1]
+        ]
+      },
+      {
+        id: 'pen', title: 'அபராத மதிப்பெண்கள் (Penalty)', cap: 6, penalty: true, open: false,
+        items: [
+          ['p1', 'கம்பை தரையில் தட்டுதல்', 1],
+          ['p2', 'கம்பை தவற விடுதல்', 1],
+          ['p3', 'ஆடுகளத்தை விட்டு கம்பு வெளியே செல்லுதல்', 2],
+          ['p4', 'வீரர் களத்தை விட்டு சென்றார்', 2]
+        ]
+      }
+    ];
+
+    const boardSel = document.getElementById('boardSel');
+    const judgeSel = document.getElementById('judgeSel');
+    boardSel.value = String(board);
+    judgeSel.value = String(judge);
+    boardSel.onchange = () => { board = Number(boardSel.value); updateBadge(); poll(); };
+    judgeSel.onchange = () => { judge = Number(judgeSel.value); updateBadge(); poll(); };
+
+    function updateBadge() {
+      document.getElementById('badgeText').textContent = `BOARD ${board} • JUDGE ${judge}`;
+    }
+
+    function renderForm() {
+      const container = document.getElementById('formView');
+      container.innerHTML = SECTIONS.map(sec => {
+        const sum = sec.items.reduce((acc, [id, , pts]) => acc + (checked.has(id) ? pts : 0), 0);
+        const badgeCls = sec.penalty ? 'sec-badge pen' : 'sec-badge';
+        const badgeTxt = sec.penalty ? `-${sum.toFixed(1)} / -${sec.cap}` : `${sum.toFixed(1)} / ${sec.cap}`;
+        const rows = sec.items.map(([id, label, pts]) => {
+          const isOn = checked.has(id);
+          return `<div class="item-row ${isOn ? 'checked' : ''} ${sec.penalty ? 'penalty' : ''}" onclick="toggleItem('${id}')">
+            <div class="item-title">${label}</div>
+            <div class="item-right">
+              <span class="pts ${sec.penalty ? 'pen' : ''}">${sec.penalty ? '-' : '+'}${pts}</span>
+              <span class="chk">${isOn ? '✓' : ''}</span>
+            </div>
+          </div>`;
+        }).join('');
+        return `<details class="sec" ${sec.open ? 'open' : ''}>
+          <summary><span>${sec.title}</span><span class="${badgeCls}">${badgeTxt}</span></summary>
+          <div>${rows}</div>
+        </details>`;
+      }).join('');
+      updateTotals();
+    }
+
+    function toggleItem(id) {
+      if (checked.has(id)) checked.delete(id); else checked.add(id);
+      renderForm();
+    }
+
+    function clearTicks() {
+      checked.clear();
+      renderForm();
+    }
+
+    function switchTab(next) {
+      mode = next;
+      document.getElementById('tabForm').classList.toggle('active', mode === 'form');
+      document.getElementById('tabQuick').classList.toggle('active', mode === 'quick');
+      document.getElementById('formView').style.display = mode === 'form' ? 'grid' : 'none';
+      document.getElementById('quickView').style.display = mode === 'quick' ? 'block' : 'none';
+      updateTotals();
+    }
+
+    function stepQuick(delta) {
+      quickScore = Math.max(0, Math.min(20, Math.round((quickScore + delta) * 10) / 10));
+      document.getElementById('quickNum').textContent = quickScore.toFixed(1);
+      updateTotals();
+    }
+
+    function computeFinalScore() {
+      if (mode === 'quick') return { total: quickScore, raw: quickScore, pen: 0 };
+      let raw = 0, pen = 0;
+      for (const sec of SECTIONS) {
+        const secSum = sec.items.reduce((a, [id, , pts]) => a + (checked.has(id) ? pts : 0), 0);
+        if (sec.penalty) pen += secSum;
+        else raw += Math.min(sec.cap, secSum);
+      }
+      const total = Math.max(0, Math.min(20, Math.round((raw - pen) * 10) / 10));
+      return { total, raw: Math.round(raw * 10) / 10, pen: Math.round(pen * 10) / 10 };
+    }
+
+    function updateTotals() {
+      const { total, raw, pen } = computeFinalScore();
+      document.getElementById('netTotal').textContent = total.toFixed(1);
+      document.getElementById('breakdownText').textContent =
+        mode === 'form' ? `Raw: ${raw.toFixed(1)} • Pen: -${pen.toFixed(1)}` : 'Quick Mode';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    async function postApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function submitScore() {
+      const btn = document.getElementById('submitBtn');
+      const { total } = computeFinalScore();
+      btn.disabled = true;
+      try {
+        const res = await postApi({ action: 'score', board, judge, score: total });
+        if (res.ok) {
+          showToast(`J${judge} Submitted: ${total.toFixed(1)} (${res.submittedCount}/${res.judgeCount})`);
+        } else {
+          showToast(res.message || 'Submit failed');
+        }
+      } catch (_) {
+        showToast('Network error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Number(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    async function poll() {
+      try {
+        const res = await postApi({ action: 'get_state', board });
+        if (!res.ok || !res.state) return;
+        const st = res.state;
+        const c = st.candidate || {};
+        document.getElementById('candName').textContent = c.name || 'Waiting...';
+        document.getElementById('candSub').textContent = `${c.reg || '—'} • ${c.event || 'State Silambam Tournament'}`;
+        const img = document.getElementById('candPhoto');
+        if (c.photo) { img.src = c.photo; img.style.opacity = '1'; }
+        document.getElementById('timerText').textContent = formatTime(st.timerSeconds);
+      } catch (_) {}
+    }
+
+    updateBadge();
+    renderForm();
+    poll();
+    setInterval(poll, 2500);
+  </script>
+</body>
+</html>
