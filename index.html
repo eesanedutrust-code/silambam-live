@@ -3,30 +3,198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Silambam Live — Board 1</title>
+  <title>Silambam Live Control Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Noto+Sans+Tamil:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { margin:0; font-family:system-ui,sans-serif; background:#0b1020; color:#f8fafc; }
-    .wrap { max-width:560px; margin:32px auto; padding:16px; }
-    .card { background:#131b33; border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:24px; }
-    h1 { margin:0 0 8px; font-size:24px; color:#f59e0b; }
-    p { margin:0 0 20px; color:#94a3b8; font-size:14px; }
-    .btn { display:block; text-decoration:none; text-align:center; padding:14px 16px; margin-bottom:12px; border-radius:12px; font-weight:800; font-size:16px; }
-    .tv { background:#f59e0b; color:#0b1020; }
-    .op { background:#38bdf8; color:#06202e; }
-    .j { background:#10b981; color:#06281e; }
+    :root {
+      --bg: #06080e;
+      --panel: rgba(16, 21, 35, 0.92);
+      --panel-2: rgba(25, 32, 52, 0.95);
+      --border: rgba(255, 255, 255, 0.11);
+      --gold: #f5b942;
+      --gold-2: #ffe28a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+      background:
+        radial-gradient(950px 500px at 50% -12%, rgba(245, 185, 66, 0.2), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 18px; }
+    .hero {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 24px; padding: 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center;
+      font-family: 'Cinzel', serif; font-size: 22px; font-weight: 800; color: #090b10;
+      background: linear-gradient(135deg, var(--gold), #d97706);
+    }
+    h1 { font-size: clamp(22px, 3.5vw, 30px); font-weight: 800; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .board-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .b-btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+      padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .b-btn.active {
+      background: linear-gradient(135deg, var(--gold), #d97706); color: #090b10; border-color: transparent;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 20px;
+      display: grid; gap: 12px;
+    }
+    .card h2 { font-size: 17px; font-weight: 800; color: var(--gold-2); }
+    .card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      text-decoration: none; border: 0; border-radius: 12px; padding: 11px 16px;
+      font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #d97706); color: #090b10; }
+    .btn-dark { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .judge-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px;
+    }
+    .j-tile {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      display: grid; gap: 10px;
+    }
+    .j-title { font-size: 14px; font-weight: 800; }
+    .j-sub { font-size: 11px; color: var(--muted); }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #86efac; border: 1px solid rgba(34,197,94,0.45);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; display: none;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <div class="hero">
+      <div class="brand">
+        <div class="logo">TS</div>
+        <div>
+          <h1>Silambam Tournament Control Hub</h1>
+          <div class="sub">Boards 1–4 • Operator, Judge Pad (படிவம்-1) & LED Scoreboard</div>
+        </div>
+      </div>
+      <div class="board-bar" id="boardBar">
+        <button class="b-btn active" data-b="1">Board 1</button>
+        <button class="b-btn" data-b="2">Board 2</button>
+        <button class="b-btn" data-b="3">Board 3</button>
+        <button class="b-btn" data-b="4">Board 4</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Operator Console</h2>
+        <p>Candidate fetch, Start Match, 3/5 Judge panel toggle, மற்றும் Arena Timer control.</p>
+        <div class="btn-row">
+          <a class="btn btn-gold" id="opLink" href="#">Open Operator</a>
+          <button class="btn btn-dark" onclick="copyLink(document.getElementById('opLink').href)">Copy Link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>LED Scoreboard</h2>
+        <p>பெரிய LED / TV display-க்காக live timer, judge marks, மற்றும் final total.</p>
+        <div class="btn-row">
+          <a class="btn btn-gold" id="sbLink" href="#">Open Scoreboard</a>
+          <button class="btn btn-dark" onclick="copyLink(document.getElementById('sbLink').href)">Copy Link</button>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
-      <h1>State Silambam — Board 1</h1>
-      <p>தேவையான பக்கத்தைத் திறக்கவும் (மற்ற போர்டுகள் சேர்க்கும்போது கீழே லிங்க் சேர்க்கலாம்).</p>
-      <a class="btn tv" href="./display.html?board=1">32" Live Display (TV)</a>
-      <a class="btn op" href="./operator.html?board=1">Operator Panel</a>
-      <a class="btn j" href="./board1-judge1.html">Judge 1</a>
-      <a class="btn j" href="./board1-judge2.html">Judge 2</a>
-      <a class="btn j" href="./board1-judge3.html">Judge 3</a>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <h2 id="judgeHeading">Board 1 — Judge Links (1 to 5)</h2>
+        <button class="btn btn-dark" onclick="copyAllBoardLinks()">Copy All 5 Judge Links</button>
+      </div>
+      <div class="judge-grid" id="judgeGrid"></div>
     </div>
   </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let activeBoard = 1;
+
+    function baseUrl() {
+      return location.href.split('?')[0].replace(/[^/]+$/, '');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.style.display = 'none'; }, 2200);
+    }
+
+    function copyLink(url) {
+      navigator.clipboard?.writeText(url);
+      showToast('Link copied!');
+    }
+
+    function getJudgeUrls(board) {
+      const base = baseUrl();
+      return [1, 2, 3, 4, 5].map(j => ({
+        judge: j,
+        url: `${base}judge.html?board=${board}&judge=${j}`
+      }));
+    }
+
+    function copyAllBoardLinks() {
+      const lines = getJudgeUrls(activeBoard).map(x => `Board ${activeBoard} - Judge ${x.judge}: ${x.url}`);
+      navigator.clipboard?.writeText(lines.join('\n'));
+      showToast(`Board ${activeBoard} links copied!`);
+    }
+
+    function render() {
+      const base = baseUrl();
+      document.querySelectorAll('#boardBar button').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.b) === activeBoard);
+      });
+
+      document.getElementById('opLink').href = `${base}operator.html?board=${activeBoard}`;
+      document.getElementById('sbLink').href = `${base}scoreboard.html?board=${activeBoard}`;
+      document.getElementById('judgeHeading').textContent = `Board ${activeBoard} — Judge Links (1 to 5)`;
+
+      const items = getJudgeUrls(activeBoard);
+      document.getElementById('judgeGrid').innerHTML = items.map(item => `
+        <div class="j-tile">
+          <div>
+            <div class="j-title">Judge ${item.judge}</div>
+            <div class="j-sub">${item.judge <= 3 ? 'Default Panel' : 'Extra Panel (5J)'}</div>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-gold" href="${item.url}">Open</a>
+            <button class="btn btn-dark" onclick="copyLink('${item.url}')">Copy</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('#boardBar button').forEach(btn => {
+      btn.onclick = () => {
+        activeBoard = Number(btn.dataset.b);
+        render();
+      };
+    });
+
+    render();
+  </script>
 </body>
 </html>
