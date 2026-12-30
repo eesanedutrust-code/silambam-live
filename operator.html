@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Silambam Operator Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Noto+Sans+Tamil:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #07090f;
-      --panel: rgba(16, 20, 32, 0.86);
-      --panel-2: rgba(25, 31, 48, 0.9);
-      --border: rgba(255, 255, 255, 0.1);
+      --panel: rgba(16, 22, 38, 0.92);
+      --panel-2: rgba(25, 34, 58, 0.95);
+      --border: rgba(255, 255, 255, 0.12);
       --gold: #f5b942;
-      --gold-2: #ffdf8e;
-      --text: #f3f5fa;
-      --muted: #98a2b3;
+      --gold-2: #ffe08a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
@@ -24,105 +24,96 @@
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
       background:
-        radial-gradient(900px 500px at 15% -10%, rgba(245, 185, 66, 0.16), transparent 60%),
-        radial-gradient(800px 500px at 90% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
+        radial-gradient(900px 480px at 50% -10%, rgba(245, 185, 66, 0.18), transparent 60%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 18px;
     }
-    .wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+    .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
     .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px;
-      backdrop-filter: blur(14px);
+      background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .badge {
-      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--gold), #b45309); color: #090b10; font-weight: 800;
-      font-family: 'Cinzel', serif; font-size: 18px; box-shadow: 0 10px 25px rgba(245,185,66,0.28);
+    .logo {
+      width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+      font-family: 'Cinzel', serif; font-weight: 800; color: #090b10;
+      background: linear-gradient(135deg, var(--gold), #d97706);
     }
-    h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.2px; }
+    .title { font-size: 20px; font-weight: 800; }
     .sub { font-size: 12px; color: var(--muted); }
-    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .seg {
-      display: inline-flex; background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 4px; gap: 4px;
-    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg { display: flex; gap: 6px; background: rgba(7, 10, 18, 0.7); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
     .seg button {
-      border: 0; background: transparent; color: var(--muted); padding: 8px 13px;
-      border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 13px; transition: .2s;
+      border: 0; background: transparent; color: var(--muted); padding: 8px 12px;
+      border-radius: 9px; font-weight: 800; font-size: 12px; cursor: pointer;
     }
-    .seg button.active {
-      background: linear-gradient(135deg, var(--gold), #d97706); color: #090b10;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .seg button.active { background: linear-gradient(135deg, var(--gold), #d97706); color: #090b10; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
     .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 18px;
-      backdrop-filter: blur(14px);
+      background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
+      padding: 20px; display: grid; gap: 14px; align-content: start;
     }
-    .card-title { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--gold-2); font-weight: 700; margin-bottom: 12px; }
-    .row { display: flex; gap: 10px; margin-bottom: 12px; }
-    input, select {
-      width: 100%; background: rgba(8, 11, 20, 0.85); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 14px; outline: none;
+    .card-title { font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold-2); font-weight: 800; }
+    .row { display: flex; gap: 10px; }
+    input {
+      flex: 1; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; outline: none;
     }
-    input:focus, select:focus { border-color: var(--gold); }
+    input:focus { border-color: var(--gold); }
     .btn {
-      border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 700; font-size: 14px;
-      cursor: pointer; transition: .18s; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 13px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn:active { transform: scale(0.98); }
     .btn-gold { background: linear-gradient(135deg, var(--gold), #d97706); color: #090b10; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-warn { background: var(--warn); color: #111827; }
     .btn-dark { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
-    .btn-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
     .cand-box {
-      background: rgba(9, 12, 22, 0.75); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px; display: flex; gap: 14px; align-items: center; margin-bottom: 12px;
+      display: flex; gap: 14px; align-items: center; background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px;
     }
-    .cand-box img { width: 68px; height: 68px; border-radius: 14px; object-fit: cover; background: #161b2a; }
-    .cand-name { font-size: 17px; font-weight: 800; }
-    .cand-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .timer-big {
-      font-family: 'Cinzel', serif; font-size: 52px; font-weight: 700; text-align: center;
-      color: var(--gold-2); letter-spacing: 3px; margin: 8px 0 14px;
+    .cand-box img {
+      width: 70px; height: 70px; border-radius: 14px; object-fit: cover;
+      border: 1px solid rgba(245, 185, 66, 0.4); background: #0d1322; flex-shrink: 0;
     }
-    .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
-    .j-card {
-      background: rgba(9, 12, 22, 0.8); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; text-align: center;
+    .cand-name { font-size: 18px; font-weight: 800; }
+    .cand-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .timer-num { font-family: 'Cinzel', serif; font-size: 56px; font-weight: 800; text-align: center; color: var(--gold-2); line-height: 1.05; }
+    .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .score-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; text-align: center;
     }
-    .j-card.done { border-color: rgba(34, 197, 94, 0.45); }
-    .j-lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .j-val { font-size: 26px; font-weight: 800; margin-top: 6px; color: var(--gold-2); }
+    .score-box.done { border-color: rgba(34, 197, 94, 0.55); }
+    .score-lbl { font-size: 12px; color: var(--muted); font-weight: 800; }
+    .score-val { font-size: 34px; font-weight: 800; color: var(--gold-2); margin-top: 6px; }
     .total-bar {
-      margin-top: 14px; display: flex; align-items: center; justify-content: space-between;
-      background: linear-gradient(90deg, rgba(245,185,66,0.16), rgba(245,185,66,0.04));
-      border: 1px solid rgba(245,185,66,0.35); border-radius: 16px; padding: 14px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(245, 185, 66, 0.12); border: 1px solid rgba(245, 185, 66, 0.35);
+      border-radius: 16px; padding: 14px 18px;
     }
-    .total-num { font-size: 32px; font-weight: 800; color: var(--gold); }
-    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .pill {
-      text-decoration: none; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 999px;
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    .total-num { font-size: 36px; font-weight: 800; color: var(--gold); }
+    .msg { font-size: 13px; color: var(--gold-2); min-height: 18px; font-weight: 600; }
+    .quick-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .qlink {
+      font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 10px;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border); text-decoration: none;
     }
-    .msg { font-size: 12px; color: var(--muted); min-height: 18px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">
-        <div class="badge">S4</div>
+        <div class="logo">S4</div>
         <div>
-          <h1>Silambam Operator Console</h1>
+          <div class="title">Silambam Operator Console</div>
           <div class="sub">Boards 1–4 • Flexible 3 / 5 Judge Panel</div>
         </div>
       </div>
-      <div class="controls-row">
+      <div class="controls">
         <div class="seg" id="boardSeg">
           <button data-b="1" class="active">Board 1</button>
           <button data-b="2">Board 2</button>
@@ -140,28 +131,28 @@
       <div class="card">
         <div class="card-title">Candidate & Match Setup</div>
         <div class="row">
-          <input id="regInput" placeholder="Enter Register No (e.g. SIL-2027-437458)" />
-          <button class="btn btn-dark" onclick="lookupCandidate()">Fetch</button>
+          <input id="regInput" type="text" placeholder="Register No (e.g. SIL-2027-188725)" />
+          <button class="btn btn-gold" id="fetchBtn" onclick="lookupCandidate()">Fetch</button>
         </div>
         <div class="cand-box">
           <img id="candPhoto" src="" alt="" onerror="this.style.opacity='.2'" />
           <div>
             <div class="cand-name" id="candName">Waiting...</div>
-            <div class="cand-meta" id="candMeta">Reg: — • Master: — • Event: —</div>
+            <div class="cand-meta" id="candMeta">Reg: — • Master: — • Event: State Silambam Tournament</div>
           </div>
         </div>
-        <button class="btn btn-gold" style="width:100%" onclick="startMatch()">Start Match on Active Board</button>
+        <button class="btn btn-gold" id="startMatchBtn" onclick="startMatch()">Start Match on Active Board</button>
         <div class="msg" id="statusMsg"></div>
-        <div class="links" id="quickLinks"></div>
+        <div class="quick-links" id="quickLinks"></div>
       </div>
 
       <div class="card">
         <div class="card-title">Arena Timer</div>
-        <div class="timer-big" id="timerText">01:00</div>
-        <div class="btn-grid">
-          <button class="btn btn-ok" onclick="sendTimer('start')">Start</button>
-          <button class="btn btn-warn" onclick="sendTimer('pause')">Pause</button>
-          <button class="btn btn-dark" onclick="sendTimer('reset')">Reset</button>
+        <div class="timer-num" id="timerText">01:00</div>
+        <div class="row">
+          <button class="btn btn-ok" style="flex:1" onclick="controlTimer('start')">Start</button>
+          <button class="btn btn-warn" style="flex:1" onclick="controlTimer('pause')">Pause</button>
+          <button class="btn btn-dark" style="flex:1" onclick="controlTimer('reset')">Reset</button>
         </div>
       </div>
     </div>
@@ -171,31 +162,170 @@
       <div class="scores-grid" id="scoresGrid"></div>
       <div class="total-bar">
         <div>
-          <div style="font-size:12px;color:var(--muted)">MATCH TOTAL</div>
-          <div id="matchMeta" style="font-size:12px;color:var(--gold-2)">MatchID: —</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:800;">MATCH TOTAL</div>
+          <div style="font-size:12px;color:var(--muted);" id="matchInfo">MatchID: — • Panel: 3 Judges</div>
         </div>
-        <div class="total-num" id="totalText">—</div>
+        <div class="total-num" id="totalNum">—</div>
       </div>
     </div>
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwrmlmt7-suZu8g2xr3Ba9QhSpeYPdQyPkU9aE2xYcFR223iDLmkoc88dHz2uq9o_h12g/exec'; // உங்க Web App URL போடுங்க
-    let activeBoard = Number(new URLSearchParams(location.search).get('board')) || 1;
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwrmlmt7-suZu8g2xr3Ba9QhSpeYPdQyPkU9aE2xYcFR223iDLmkoc88dHz2uq9o_h12g/exec'; // உங்க latest /exec URL வைங்க
+    const qs = new URLSearchParams(location.search);
+    let activeBoard = Number(qs.get('board')) || 1;
     let judgeCount = 3;
     let currentCandidate = null;
-    let latestState = null;
 
-    function setActiveSeg(containerId, attr, val) {
+    function setActive(containerId, attr, val) {
       document.querySelectorAll(`#${containerId} button`).forEach(btn => {
         btn.classList.toggle('active', Number(btn.dataset[attr]) === Number(val));
       });
     }
 
+    function setMsg(t, isErr) {
+      const el = document.getElementById('statusMsg');
+      el.style.color = isErr ? '#fca5a5' : 'var(--gold-2)';
+      el.textContent = t || '';
+    }
+
+    function renderQuickLinks() {
+      const base = location.href.split('?')[0].replace(/[^/]+$/, '');
+      const links = Array.from({ length: judgeCount }, (_, i) =>
+        `<a class="qlink" target="_blank" href="${base}judge.html?board=${activeBoard}&judge=${i + 1}">Judge ${i + 1}</a>`
+      );
+      links.push(`<a class="qlink" target="_blank" href="${base}scoreboard.html?board=${activeBoard}">Scoreboard B${activeBoard}</a>`);
+      document.getElementById('quickLinks').innerHTML = links.join('');
+    }
+
+    async function postApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error('Invalid API response (check deployment access: Anyone)');
+      }
+    }
+
+    async function lookupCandidate() {
+      const reg = document.getElementById('regInput').value.trim().toUpperCase();
+      if (!reg) return setMsg('Register No enter pannunga.', true);
+      setMsg('Fetching candidate...');
+      try {
+        const data = await postApi({ action: 'get_candidate', reg });
+        if (data && data.ok && data.candidate) {
+          currentCandidate = data.candidate;
+          fillCandidate(currentCandidate);
+          setMsg('Candidate loaded.');
+        } else {
+          currentCandidate = null;
+          fillCandidate(null);
+          setMsg((data && data.message) || ('Not found: ' + reg), true);
+        }
+      } catch (err) {
+        setMsg(err.message || 'Fetch error', true);
+      }
+    }
+
+    function fillCandidate(c) {
+      const data = c || {};
+      document.getElementById('candName').textContent = data.name || 'Waiting...';
+      document.getElementById('candMeta').textContent =
+        `Reg: ${data.reg || '—'} • Master: ${data.master || '—'} • Event: ${data.event || 'State Silambam Tournament'}`;
+      const img = document.getElementById('candPhoto');
+      if (data.photo) {
+        img.src = data.photo;
+        img.style.opacity = '1';
+      } else {
+        img.removeAttribute('src');
+        img.style.opacity = '.2';
+      }
+    }
+
+    async function startMatch() {
+      const reg = document.getElementById('regInput').value.trim().toUpperCase() || (currentCandidate && currentCandidate.reg);
+      if (!reg) return setMsg('Register No enter pannunga.', true);
+      const cand = (currentCandidate && currentCandidate.reg === reg) ? currentCandidate : { reg };
+      setMsg('Starting match...');
+      try {
+        const data = await postApi({
+          action: 'start_match',
+          board: activeBoard,
+          candidate: cand,
+          judgeCount,
+          prefix: 'B' + activeBoard
+        });
+        if (data && data.ok) {
+          setMsg(`Match started on Board ${activeBoard} (${judgeCount} Judges).`);
+          renderState(data.state);
+        } else {
+          setMsg((data && data.message) || 'Failed to start match', true);
+        }
+      } catch (err) {
+        setMsg(err.message || 'Start error', true);
+      }
+    }
+
+    async function controlTimer(cmd) {
+      try {
+        const data = await postApi({ action: 'timer', board: activeBoard, command: cmd, seconds: 60 });
+        if (data && data.ok && data.state) renderState(data.state);
+      } catch (err) {
+        setMsg(err.message || 'Timer error', true);
+      }
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Number(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function renderState(state) {
+      if (!state) return;
+      judgeCount = Number(state.judgeCount || 3) === 5 ? 5 : 3;
+      setActive('judgeSeg', 'j', judgeCount);
+      renderQuickLinks();
+
+      if (state.candidate && state.candidate.name) {
+        currentCandidate = state.candidate;
+        fillCandidate(state.candidate);
+      }
+
+      document.getElementById('timerText').textContent = formatTime(state.timerSeconds);
+      document.getElementById('matchInfo').textContent =
+        `MatchID: ${state.matchId || '—'} • Panel: ${judgeCount} Judges`;
+
+      const scores = Array.isArray(state.scores) ? state.scores : [];
+      document.getElementById('scoresGrid').innerHTML = Array.from({ length: judgeCount }, (_, i) => {
+        const val = scores[i];
+        const done = val !== null && val !== undefined && val !== '';
+        return `<div class="score-box ${done ? 'done' : ''}">
+          <div class="score-lbl">JUDGE ${i + 1}</div>
+          <div class="score-val">${done ? Number(val).toFixed(1) : '—'}</div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('totalNum').textContent =
+        state.total !== null && state.total !== undefined ? Number(state.total).toFixed(1) : '—';
+    }
+
+    async function pollState() {
+      try {
+        const data = await postApi({ action: 'get_state', board: activeBoard });
+        if (data && data.ok && data.state) renderState(data.state);
+      } catch (_) {}
+    }
+
     document.querySelectorAll('#boardSeg button').forEach(btn => {
       btn.onclick = async () => {
         activeBoard = Number(btn.dataset.b);
-        setActiveSeg('boardSeg', 'b', activeBoard);
+        setActive('boardSeg', 'b', activeBoard);
         renderQuickLinks();
         await pollState();
       };
@@ -203,117 +333,20 @@
 
     document.querySelectorAll('#judgeSeg button').forEach(btn => {
       btn.onclick = async () => {
-        judgeCount = Number(btn.dataset.j);
-        setActiveSeg('judgeSeg', 'j', judgeCount);
-        await postApi({ action: 'set_judge_count', board: activeBoard, judgeCount });
-        await pollState();
+        judgeCount = Number(btn.dataset.j) === 5 ? 5 : 3;
+        setActive('judgeSeg', 'j', judgeCount);
+        renderQuickLinks();
+        try {
+          const data = await postApi({ action: 'set_judge_count', board: activeBoard, judgeCount });
+          if (data && data.ok && data.state) renderState(data.state);
+        } catch (err) {
+          setMsg(err.message || 'Panel update error', true);
+        }
       };
     });
 
-    function renderQuickLinks() {
-      const base = location.href.split('?')[0].replace(/[^/]+$/, '');
-      const judgeLinks = Array.from({ length: judgeCount }, (_, i) =>
-        `<a class="pill" target="_blank" href="${base}judge.html?board=${activeBoard}&judge=${i + 1}">Judge ${i + 1}</a>`
-      ).join('');
-      document.getElementById('quickLinks').innerHTML =
-        `${judgeLinks}<a class="pill" target="_blank" href="${base}scoreboard.html?board=${activeBoard}">Scoreboard B${activeBoard}</a>`;
-    }
-
-    async function postApi(payload) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return res.json();
-    }
-
-    async function lookupCandidate() {
-      const reg = document.getElementById('regInput').value.trim();
-      if (!reg) return;
-      setMsg('Fetching candidate...');
-      const data = await postApi({ action: 'get_candidate', reg });
-      if (data.ok && data.candidate) {
-        currentCandidate = data.candidate;
-        fillCandidate(currentCandidate);
-        setMsg('Candidate loaded.');
-      } else {
-        setMsg(data.message || 'Not found');
-      }
-    }
-
-    function fillCandidate(c) {
-      document.getElementById('candName').textContent = c.name || 'Waiting...';
-      document.getElementById('candMeta').textContent =
-        `Reg: ${c.reg || '—'} • Master: ${c.master || '—'} • Event: ${c.event || '—'}`;
-      const img = document.getElementById('candPhoto');
-      if (c.photo) { img.src = c.photo; img.style.opacity = '1'; }
-    }
-
-    async function startMatch() {
-      const reg = document.getElementById('regInput').value.trim() || (currentCandidate && currentCandidate.reg);
-      if (!reg) return setMsg('Enter Register No first.');
-      const cand = currentCandidate && currentCandidate.reg === reg.toUpperCase() ? currentCandidate : { reg };
-      const data = await postApi({
-        action: 'start_match',
-        board: activeBoard,
-        judgeCount,
-        candidate: cand
-      });
-      if (data.ok) {
-        setMsg(`Match started on Board ${activeBoard} (${judgeCount} judges).`);
-        renderState(data.state);
-      } else {
-        setMsg(data.message || 'Failed to start match');
-      }
-    }
-
-    async function sendTimer(cmd) {
-      const data = await postApi({ action: 'timer', board: activeBoard, cmd, seconds: 60 });
-      if (data.ok) renderState(data.state);
-    }
-
-    function formatTime(sec) {
-      const s = Math.max(0, Number(sec || 0));
-      const m = String(Math.floor(s / 60)).padStart(2, '0');
-      const r = String(s % 60).padStart(2, '0');
-      return `${m}:${r}`;
-    }
-
-    function renderState(st) {
-      if (!st) return;
-      latestState = st;
-      judgeCount = Number(st.judgeCount || 3);
-      setActiveSeg('judgeSeg', 'j', judgeCount);
-      renderQuickLinks();
-      fillCandidate(st.candidate || {});
-      document.getElementById('timerText').textContent = formatTime(st.timerSeconds);
-      document.getElementById('matchMeta').textContent = `MatchID: ${st.matchId || '—'} • Panel: ${judgeCount} Judges`;
-
-      const scores = Array.isArray(st.scores) ? st.scores : [];
-      document.getElementById('scoresGrid').innerHTML = Array.from({ length: judgeCount }, (_, i) => {
-        const val = scores[i];
-        const has = val !== null && val !== undefined && val !== '';
-        return `<div class="j-card ${has ? 'done' : ''}">
-          <div class="j-lbl">JUDGE ${i + 1}</div>
-          <div class="j-val">${has ? val : '—'}</div>
-        </div>`;
-      }).join('');
-
-      document.getElementById('totalText').textContent =
-        st.total !== null && st.total !== undefined ? st.total : '—';
-    }
-
-    async function pollState() {
-      try {
-        const data = await postApi({ action: 'get_state', board: activeBoard });
-        if (data.ok) renderState(data.state);
-      } catch (_) {}
-    }
-
-    function setMsg(t) { document.getElementById('statusMsg').textContent = t; }
-
-    setActiveSeg('boardSeg', 'b', activeBoard);
+    setActive('boardSeg', 'b', activeBoard);
+    setActive('judgeSeg', 'j', judgeCount);
     renderQuickLinks();
     pollState();
     setInterval(pollState, 2500);
