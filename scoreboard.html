@@ -92,7 +92,6 @@
       gap: 18px;
     }
 
-    /* Left: Big Photo + Name + Reg No */
     .photo-frame {
       flex: 1;
       min-height: 300px;
@@ -131,7 +130,6 @@
       letter-spacing: 0.6px;
     }
 
-    /* Right: Big Timer & Final Score */
     .right-stack {
       display: grid;
       grid-template-rows: auto 1fr;
@@ -281,7 +279,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwrmlmt7-suZu8g2xr3Ba9QhSpeYPdQyPkU9aE2xYcFR223iDLmkoc88dHz2uq9o_h12g/exec'; // உங்க latest /exec URL வைங்க
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw-8kFy3w8nY-tR3h6aR1d8O0wGqvV4pX2mN9vL3zK8jH5gT2uR6cD1e/exec';
     const qs = new URLSearchParams(location.search);
     let board = Number(qs.get('board')) || 1;
     let pollSeq = 0;
@@ -289,6 +287,8 @@
     let displaySec = 60;
     let timerRunning = false;
     let lastPerf = performance.now();
+    let lastServerSyncAt = 0;
+    let currentMatchId = '';
 
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(Number(sec || 0)));
@@ -301,7 +301,7 @@
       el.classList.toggle('low', timerRunning && displaySec > 0 && displaySec <= 10);
     }
 
-    // Exact 1-second local countdown
+    // Single 1-second local countdown interval
     setInterval(() => {
       if (!timerRunning) return;
       const nowP = performance.now();
@@ -312,7 +312,45 @@
         if (displaySec <= 0) timerRunning = false;
         paintTimer();
       }
-    }, 200);
+    }, 250);
+
+    function syncTimerFromServer(st) {
+      const matchId = String(st.matchId || '');
+      const sSec = Math.max(0, Number(st.timerSeconds ?? 60));
+      const sRun = Boolean(st.timerRunning);
+      const nowMs = Date.now();
+
+      if (matchId && matchId !== currentMatchId) {
+        currentMatchId = matchId;
+        displaySec = sSec;
+        timerRunning = sRun;
+        lastPerf = performance.now();
+        lastServerSyncAt = nowMs;
+        paintTimer();
+        return;
+      }
+
+      if (!sRun) {
+        timerRunning = false;
+        displaySec = sSec;
+        lastPerf = performance.now();
+        paintTimer();
+        return;
+      }
+
+      if (!timerRunning) {
+        timerRunning = true;
+        displaySec = sSec;
+        lastPerf = performance.now();
+        lastServerSyncAt = nowMs;
+        paintTimer();
+      } else if (sSec < displaySec - 1 || (nowMs - lastServerSyncAt > 8000 && Math.abs(sSec - displaySec) > 2)) {
+        displaySec = sSec;
+        lastPerf = performance.now();
+        lastServerSyncAt = nowMs;
+        paintTimer();
+      }
+    }
 
     function resetBoardUI() {
       const img = document.getElementById('candPhoto');
@@ -328,6 +366,8 @@
       const badge = document.getElementById('statusBadge');
       badge.textContent = 'READY';
       badge.classList.remove('done');
+      currentMatchId = '';
+      lastServerSyncAt = 0;
       displaySec = 60;
       timerRunning = false;
       paintTimer();
@@ -377,17 +417,8 @@
         ph.style.display = 'block';
       }
 
-      // Timer sync without slow drift
-      const sSec = Math.max(0, Number(st.timerSeconds ?? 60));
-      const sRun = Boolean(st.timerRunning);
-      if (!timerRunning || !sRun || Math.abs(sSec - displaySec) > 1.5) {
-        displaySec = sSec;
-        timerRunning = sRun;
-        lastPerf = performance.now();
-        paintTimer();
-      }
+      syncTimerFromServer(st);
 
-      // Submitted count only (no individual judge scores shown)
       const scores = Array.isArray(st.scores) ? st.scores : [];
       const submittedCount = scores.slice(0, jc).filter(v => v !== null && v !== undefined && v !== '').length;
       document.getElementById('submitPill').textContent = `Judges Submitted: ${submittedCount} / ${jc}`;
@@ -401,7 +432,7 @@
         badge.classList.add('done');
       } else {
         document.getElementById('totalScore').textContent = '—';
-        badge.textContent = sRun ? 'RUNNING' : (hasMatch ? 'READY' : 'WAITING');
+        badge.textContent = timerRunning ? 'RUNNING' : (hasMatch ? 'READY' : 'WAITING');
         badge.classList.remove('done');
       }
     }
