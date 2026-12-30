@@ -73,7 +73,7 @@
 
     .arena {
       display: grid;
-      grid-template-columns: minmax(340px, 1.05fr) minmax(360px, 1.25fr);
+      grid-template-columns: minmax(320px, 0.95fr) minmax(360px, 1.35fr);
       gap: 20px;
       align-items: stretch;
     }
@@ -89,13 +89,15 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      align-items: center;
       gap: 18px;
     }
 
+    /* Full Passport Size Photo (no cropping) */
     .photo-frame {
-      flex: 1;
-      min-height: 300px;
-      max-height: 460px;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 3 / 4;
       border-radius: 20px;
       overflow: hidden;
       background: var(--panel-2);
@@ -103,11 +105,14 @@
       display: grid;
       place-items: center;
       position: relative;
+      padding: 6px;
     }
     .photo-frame img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: top center;
+      border-radius: 14px;
       display: none;
     }
     .photo-frame img.show { display: block; }
@@ -115,8 +120,10 @@
       color: var(--muted);
       font-size: 16px;
       font-weight: 700;
+      text-align: center;
+      padding: 16px;
     }
-    .cand-info { display: grid; gap: 6px; }
+    .cand-info { width: 100%; display: grid; gap: 6px; text-align: center; }
     .cand-name {
       font-size: clamp(28px, 3.6vw, 44px);
       font-weight: 900;
@@ -301,7 +308,6 @@
       el.classList.toggle('low', timerRunning && displaySec > 0 && displaySec <= 10);
     }
 
-    // Single 1-second local countdown interval
     setInterval(() => {
       if (!timerRunning) return;
       const nowP = performance.now();
