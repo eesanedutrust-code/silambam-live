@@ -81,6 +81,7 @@
     .cand-name { font-size: 18px; font-weight: 800; }
     .cand-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
     .timer-num { font-family: 'Cinzel', serif; font-size: 56px; font-weight: 800; text-align: center; color: var(--gold-2); line-height: 1.05; }
+    .timer-num.low { color: #fca5a5; }
     .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
     .score-box {
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 16px;
@@ -176,8 +177,15 @@
     let activeBoard = Number(qs.get('board')) || 1;
     let judgeCount = 3;
     let currentCandidate = null;
+    let previewLocked = false;
     let isFetchingCandidate = false;
-    let fetchedAt = 0;
+    let isBusyAction = false;
+
+    // Local accurate countdown state
+    let displaySeconds = 60;
+    let timerRunning = false;
+    let lastSyncPerf = performance.now();
+    let activeMatchId = '';
 
     function setActive(containerId, attr, val) {
       document.querySelectorAll(`#${containerId} button`).forEach(btn => {
@@ -199,6 +207,30 @@
       links.push(`<a class="qlink" target="_blank" href="${base}scoreboard.html?board=${activeBoard}">Scoreboard B${activeBoard}</a>`);
       document.getElementById('quickLinks').innerHTML = links.join('');
     }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec || 0)));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function paintTimer() {
+      const el = document.getElementById('timerText');
+      el.textContent = formatTime(displaySeconds);
+      el.classList.toggle('low', displaySeconds > 0 && displaySeconds <= 10);
+    }
+
+    // Exact 1-second local tick
+    setInterval(() => {
+      if (!timerRunning) return;
+      const nowPerf = performance.now();
+      const elapsedSec = Math.floor((nowPerf - lastSyncPerf) / 1000);
+      if (elapsedSec >= 1) {
+        displaySeconds = Math.max(0, displaySeconds - elapsedSec);
+        lastSyncPerf += elapsedSec * 1000;
+        if (displaySeconds <= 0) timerRunning = false;
+        paintTimer();
+      }
+    }, 200);
 
     async function postApi(payload) {
       const res = await fetch(API_URL, {
@@ -224,12 +256,12 @@
         const data = await postApi({ action: 'get_candidate', reg });
         if (data && data.ok && data.candidate) {
           currentCandidate = data.candidate;
-          fetchedAt = Date.now();
+          previewLocked = true;
           fillCandidate(currentCandidate);
-          setMsg('Candidate loaded: ' + (currentCandidate.name || reg));
+          setMsg('Loaded: ' + (currentCandidate.name || reg) + ' — Click Start Match');
         } else {
+          previewLocked = false;
           currentCandidate = null;
-          fetchedAt = 0;
           fillCandidate(null);
           setMsg((data && data.message) || ('Not found: ' + reg), true);
         }
@@ -259,6 +291,7 @@
       const reg = document.getElementById('regInput').value.trim().toUpperCase() || (currentCandidate && currentCandidate.reg);
       if (!reg) return setMsg('Register No enter pannunga.', true);
       const cand = (currentCandidate && currentCandidate.reg === reg) ? currentCandidate : { reg };
+      isBusyAction = true;
       setMsg('Starting match...');
       try {
         const data = await postApi({
@@ -269,7 +302,7 @@
           prefix: 'B' + activeBoard
         });
         if (data && data.ok) {
-          fetchedAt = 0;
+          previewLocked = false;
           setMsg(`Match started on Board ${activeBoard} (${judgeCount} Judges).`);
           renderState(data.state, true);
         } else {
@@ -277,21 +310,40 @@
         }
       } catch (err) {
         setMsg(err.message || 'Start error', true);
+      } finally {
+        isBusyAction = false;
       }
     }
 
     async function controlTimer(cmd) {
+      isBusyAction = true;
       try {
-        const data = await postApi({ action: 'timer', board: activeBoard, command: cmd, seconds: 60 });
+        if (cmd === 'start') {
+          if (displaySeconds <= 0) displaySeconds = 60;
+          timerRunning = true;
+          lastSyncPerf = performance.now();
+          paintTimer();
+        } else if (cmd === 'pause') {
+          timerRunning = false;
+          paintTimer();
+        } else if (cmd === 'reset') {
+          timerRunning = false;
+          displaySeconds = 60;
+          paintTimer();
+        }
+
+        const data = await postApi({
+          action: 'timer',
+          board: activeBoard,
+          command: cmd,
+          seconds: 60
+        });
         if (data && data.ok && data.state) renderState(data.state, false);
       } catch (err) {
         setMsg(err.message || 'Timer error', true);
+      } finally {
+        isBusyAction = false;
       }
-    }
-
-    function formatTime(sec) {
-      const s = Math.max(0, Number(sec || 0));
-      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
     function renderState(state, forceCandidate) {
@@ -300,13 +352,29 @@
       setActive('judgeSeg', 'j', judgeCount);
       renderQuickLinks();
 
-      const hasFreshPreview = !forceCandidate && currentCandidate && (Date.now() - fetchedAt < 30000);
-      if (!hasFreshPreview && state.candidate && (state.candidate.name || state.matchId)) {
+      const incomingMatchId = state.matchId || '';
+      const matchChanged = incomingMatchId && incomingMatchId !== activeMatchId;
+      activeMatchId = incomingMatchId;
+
+      if (forceCandidate || matchChanged) {
+        previewLocked = false;
+      }
+
+      if (!previewLocked && state.candidate && (state.candidate.name || state.matchId)) {
         currentCandidate = state.candidate;
         fillCandidate(state.candidate);
       }
 
-      document.getElementById('timerText').textContent = formatTime(state.timerSeconds);
+      // Sync timer only when not running locally or drift > 1.5s
+      const serverSec = Math.max(0, Number(state.timerSeconds ?? 60));
+      const serverRunning = Boolean(state.timerRunning);
+      if (!timerRunning || !serverRunning || Math.abs(serverSec - displaySeconds) > 1.5 || matchChanged) {
+        displaySeconds = serverSec;
+        timerRunning = serverRunning;
+        lastSyncPerf = performance.now();
+        paintTimer();
+      }
+
       document.getElementById('matchInfo').textContent =
         `MatchID: ${state.matchId || '—'} • Panel: ${judgeCount} Judges`;
 
@@ -325,7 +393,7 @@
     }
 
     async function pollState() {
-      if (isFetchingCandidate) return;
+      if (isFetchingCandidate || isBusyAction) return;
       try {
         const data = await postApi({ action: 'get_state', board: activeBoard });
         if (data && data.ok && data.state) renderState(data.state, false);
@@ -336,7 +404,8 @@
       btn.onclick = async () => {
         activeBoard = Number(btn.dataset.b);
         setActive('boardSeg', 'b', activeBoard);
-        fetchedAt = 0;
+        previewLocked = false;
+        activeMatchId = '';
         renderQuickLinks();
         await pollState();
       };
@@ -359,8 +428,9 @@
     setActive('boardSeg', 'b', activeBoard);
     setActive('judgeSeg', 'j', judgeCount);
     renderQuickLinks();
+    paintTimer();
     pollState();
-    setInterval(pollState, 2500);
+    setInterval(pollState, 3000);
   </script>
 </body>
 </html>
