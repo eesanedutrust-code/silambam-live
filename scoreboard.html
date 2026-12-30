@@ -93,7 +93,6 @@
       gap: 18px;
     }
 
-    /* Full Passport Size Photo (no cropping) */
     .photo-frame {
       width: 100%;
       max-width: 340px;
@@ -299,7 +298,9 @@
 
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(Number(sec || 0)));
-      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return m + ':' + r;
     }
 
     function paintTimer() {
@@ -394,16 +395,16 @@
       const jc = Number(st.judgeCount || 3) === 5 ? 5 : 3;
       const maxScore = jc * 20;
 
-      document.getElementById('boardBadge').textContent = `BOARD ${board}`;
-      document.getElementById('panelSub').textContent = `Active Panel: ${jc} Judges • Board ${board}`;
-      document.getElementById('totalMax').textContent = `/ ${maxScore.toFixed(1)}`;
+      document.getElementById('boardBadge').textContent = 'BOARD ' + board;
+      document.getElementById('panelSub').textContent = 'Active Panel: ' + jc + ' Judges • Board ' + board;
+      document.getElementById('totalMax').textContent = '/ ' + maxScore.toFixed(1);
 
       const cand = st.candidate || {};
       const hasMatch = Boolean(st.matchId && cand.name);
       document.getElementById('candName').textContent = hasMatch ? cand.name : 'Waiting...';
-      document.getElementById('candReg').textContent = `Reg No: ${hasMatch && cand.reg ? cand.reg : '—'}`;
-      document.getElementById('masterPill').textContent = `Master: ${hasMatch && cand.master ? cand.master : '—'}`;
-      document.getElementById('eventPill').textContent = `Event: ${hasMatch && cand.event ? cand.event : 'State Silambam Tournament'}`;
+      document.getElementById('candReg').textContent = 'Reg No: ' + (hasMatch && cand.reg ? cand.reg : '—');
+      document.getElementById('masterPill').textContent = 'Master: ' + (hasMatch && cand.master ? cand.master : '—');
+      document.getElementById('eventPill').textContent = 'Event: ' + (hasMatch && cand.event ? cand.event : 'State Silambam Tournament');
 
       const img = document.getElementById('candPhoto');
       const ph = document.getElementById('photoPlaceholder');
@@ -427,7 +428,7 @@
 
       const scores = Array.isArray(st.scores) ? st.scores : [];
       const submittedCount = scores.slice(0, jc).filter(v => v !== null && v !== undefined && v !== '').length;
-      document.getElementById('submitPill').textContent = `Judges Submitted: ${submittedCount} / ${jc}`;
+      document.getElementById('submitPill').textContent = 'Judges Submitted: ' + submittedCount + ' / ' + jc;
 
       const badge = document.getElementById('statusBadge');
       const isDone = st.status === 'done' || (submittedCount === jc && st.total !== null && st.total !== undefined);
