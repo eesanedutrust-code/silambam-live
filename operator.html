@@ -131,7 +131,7 @@
       <div class="card">
         <div class="card-title">Candidate & Match Setup</div>
         <div class="row">
-          <input id="regInput" type="text" placeholder="Register No (e.g. SIL-2027-188725)" />
+          <input id="regInput" type="text" placeholder="Register No (e.g. SIL-2027-188725)" onkeydown="if(event.key==='Enter')lookupCandidate()" />
           <button class="btn btn-gold" id="fetchBtn" onclick="lookupCandidate()">Fetch</button>
         </div>
         <div class="cand-box">
@@ -176,6 +176,8 @@
     let activeBoard = Number(qs.get('board')) || 1;
     let judgeCount = 3;
     let currentCandidate = null;
+    let isFetchingCandidate = false;
+    let fetchedAt = 0;
 
     function setActive(containerId, attr, val) {
       document.querySelectorAll(`#${containerId} button`).forEach(btn => {
@@ -216,20 +218,25 @@
     async function lookupCandidate() {
       const reg = document.getElementById('regInput').value.trim().toUpperCase();
       if (!reg) return setMsg('Register No enter pannunga.', true);
+      isFetchingCandidate = true;
       setMsg('Fetching candidate...');
       try {
         const data = await postApi({ action: 'get_candidate', reg });
         if (data && data.ok && data.candidate) {
           currentCandidate = data.candidate;
+          fetchedAt = Date.now();
           fillCandidate(currentCandidate);
-          setMsg('Candidate loaded.');
+          setMsg('Candidate loaded: ' + (currentCandidate.name || reg));
         } else {
           currentCandidate = null;
+          fetchedAt = 0;
           fillCandidate(null);
           setMsg((data && data.message) || ('Not found: ' + reg), true);
         }
       } catch (err) {
         setMsg(err.message || 'Fetch error', true);
+      } finally {
+        isFetchingCandidate = false;
       }
     }
 
@@ -262,8 +269,9 @@
           prefix: 'B' + activeBoard
         });
         if (data && data.ok) {
+          fetchedAt = 0;
           setMsg(`Match started on Board ${activeBoard} (${judgeCount} Judges).`);
-          renderState(data.state);
+          renderState(data.state, true);
         } else {
           setMsg((data && data.message) || 'Failed to start match', true);
         }
@@ -275,7 +283,7 @@
     async function controlTimer(cmd) {
       try {
         const data = await postApi({ action: 'timer', board: activeBoard, command: cmd, seconds: 60 });
-        if (data && data.ok && data.state) renderState(data.state);
+        if (data && data.ok && data.state) renderState(data.state, false);
       } catch (err) {
         setMsg(err.message || 'Timer error', true);
       }
@@ -286,13 +294,14 @@
       return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
-    function renderState(state) {
+    function renderState(state, forceCandidate) {
       if (!state) return;
       judgeCount = Number(state.judgeCount || 3) === 5 ? 5 : 3;
       setActive('judgeSeg', 'j', judgeCount);
       renderQuickLinks();
 
-      if (state.candidate && state.candidate.name) {
+      const hasFreshPreview = !forceCandidate && currentCandidate && (Date.now() - fetchedAt < 30000);
+      if (!hasFreshPreview && state.candidate && (state.candidate.name || state.matchId)) {
         currentCandidate = state.candidate;
         fillCandidate(state.candidate);
       }
@@ -316,9 +325,10 @@
     }
 
     async function pollState() {
+      if (isFetchingCandidate) return;
       try {
         const data = await postApi({ action: 'get_state', board: activeBoard });
-        if (data && data.ok && data.state) renderState(data.state);
+        if (data && data.ok && data.state) renderState(data.state, false);
       } catch (_) {}
     }
 
@@ -326,6 +336,7 @@
       btn.onclick = async () => {
         activeBoard = Number(btn.dataset.b);
         setActive('boardSeg', 'b', activeBoard);
+        fetchedAt = 0;
         renderQuickLinks();
         await pollState();
       };
@@ -338,7 +349,7 @@
         renderQuickLinks();
         try {
           const data = await postApi({ action: 'set_judge_count', board: activeBoard, judgeCount });
-          if (data && data.ok && data.state) renderState(data.state);
+          if (data && data.ok && data.state) renderState(data.state, false);
         } catch (err) {
           setMsg(err.message || 'Panel update error', true);
         }
