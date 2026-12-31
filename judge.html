@@ -200,6 +200,7 @@
     let displaySec = 60;
     let timerRunning = false;
     let lastPerf = performance.now();
+    let lastServerSyncAt = 0;
 
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(Number(sec || 0)));
@@ -209,7 +210,7 @@
     function paintTimer() {
       const el = document.getElementById('timerText');
       el.textContent = formatTime(displaySec);
-      el.classList.toggle('low', displaySec > 0 && displaySec <= 10);
+      el.classList.toggle('low', timerRunning && displaySec > 0 && displaySec <= 10);
     }
 
     setInterval(() => {
@@ -222,7 +223,43 @@
         if (displaySec <= 0) timerRunning = false;
         paintTimer();
       }
-    }, 200);
+    }, 250);
+
+    function syncJudgeTimer(st, matchChanged) {
+      const sSec = Math.max(0, Number(st.timerSeconds ?? 60));
+      const sRun = Boolean(st.timerRunning);
+      const nowMs = Date.now();
+
+      if (matchChanged) {
+        displaySec = sSec;
+        timerRunning = sRun;
+        lastPerf = performance.now();
+        lastServerSyncAt = nowMs;
+        paintTimer();
+        return;
+      }
+
+      if (!sRun) {
+        timerRunning = false;
+        displaySec = sSec;
+        lastPerf = performance.now();
+        paintTimer();
+        return;
+      }
+
+      if (!timerRunning) {
+        timerRunning = true;
+        displaySec = sSec;
+        lastPerf = performance.now();
+        lastServerSyncAt = nowMs;
+        paintTimer();
+      } else if (sSec < displaySec - 1 || (nowMs - lastServerSyncAt > 8000 && Math.abs(sSec - displaySec) > 2)) {
+        displaySec = sSec;
+        lastPerf = performance.now();
+        lastServerSyncAt = nowMs;
+        paintTimer();
+      }
+    }
 
     function recalcForm1() {
       const sums = { por: 0, ala: 0, skill: 0 };
@@ -343,7 +380,8 @@
         const st = data.state;
 
         const matchId = st.matchId || '';
-        if (matchId && matchId !== currentMatchId) {
+        const matchChanged = Boolean(matchId && matchId !== currentMatchId);
+        if (matchChanged) {
           currentMatchId = matchId;
           clearScore();
         }
@@ -351,15 +389,7 @@
           `Board ${board} • Judge ${judge} • ${matchId ? 'Synced' : 'Waiting'}`;
 
         setCandidateVisual(st.candidate, matchId);
-
-        const sSec = Math.max(0, Number(st.timerSeconds ?? 60));
-        const sRun = Boolean(st.timerRunning);
-        if (!timerRunning || !sRun || Math.abs(sSec - displaySec) > 1.5) {
-          displaySec = sSec;
-          timerRunning = sRun;
-          lastPerf = performance.now();
-          paintTimer();
-        }
+        syncJudgeTimer(st, matchChanged);
       } catch (_) {}
     }
 
@@ -371,6 +401,7 @@
     boardSel.onchange = () => {
       board = Number(boardSel.value);
       currentMatchId = '';
+      lastServerSyncAt = 0;
       resetCandidateVisual();
       clearScore();
       pollBoard();
