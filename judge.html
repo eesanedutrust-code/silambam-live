@@ -197,10 +197,10 @@
     let currentMatchId = '';
     let pollSeq = 0;
 
+    // Operator-style exact 1-second local countdown
     let displaySec = 60;
     let timerRunning = false;
-    let lastPerf = performance.now();
-    let lastServerSyncAt = 0;
+    let lastSyncPerf = performance.now();
 
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(Number(sec || 0)));
@@ -215,48 +215,46 @@
 
     setInterval(() => {
       if (!timerRunning) return;
-      const nowP = performance.now();
-      const diff = Math.floor((nowP - lastPerf) / 1000);
-      if (diff >= 1) {
-        displaySec = Math.max(0, displaySec - diff);
-        lastPerf += diff * 1000;
+      const nowPerf = performance.now();
+      const elapsedSec = Math.floor((nowPerf - lastSyncPerf) / 1000);
+      if (elapsedSec >= 1) {
+        displaySec = Math.max(0, displaySec - elapsedSec);
+        lastSyncPerf += elapsedSec * 1000;
         if (displaySec <= 0) timerRunning = false;
         paintTimer();
       }
-    }, 250);
+    }, 200);
 
-    function syncJudgeTimer(st, matchChanged) {
-      const sSec = Math.max(0, Number(st.timerSeconds ?? 60));
+    function syncTimerFromOperator(st, matchChanged) {
+      const sSec = Math.max(0, Math.floor(Number(st.timerSeconds ?? 60)));
       const sRun = Boolean(st.timerRunning);
-      const nowMs = Date.now();
 
       if (matchChanged) {
         displaySec = sSec;
         timerRunning = sRun;
-        lastPerf = performance.now();
-        lastServerSyncAt = nowMs;
+        lastSyncPerf = performance.now();
         paintTimer();
         return;
       }
 
+      // Stop / Reset from operator always applies immediately
       if (!sRun) {
         timerRunning = false;
         displaySec = sSec;
-        lastPerf = performance.now();
+        lastSyncPerf = performance.now();
         paintTimer();
         return;
       }
 
+      // Start from operator begins local tick once; never jump forward on stale poll
       if (!timerRunning) {
         timerRunning = true;
         displaySec = sSec;
-        lastPerf = performance.now();
-        lastServerSyncAt = nowMs;
+        lastSyncPerf = performance.now();
         paintTimer();
-      } else if (sSec < displaySec - 1 || (nowMs - lastServerSyncAt > 8000 && Math.abs(sSec - displaySec) > 2)) {
+      } else if (sSec < displaySec - 2) {
         displaySec = sSec;
-        lastPerf = performance.now();
-        lastServerSyncAt = nowMs;
+        lastSyncPerf = performance.now();
         paintTimer();
       }
     }
@@ -389,7 +387,7 @@
           `Board ${board} • Judge ${judge} • ${matchId ? 'Synced' : 'Waiting'}`;
 
         setCandidateVisual(st.candidate, matchId);
-        syncJudgeTimer(st, matchChanged);
+        syncTimerFromOperator(st, matchChanged);
       } catch (_) {}
     }
 
@@ -401,7 +399,7 @@
     boardSel.onchange = () => {
       board = Number(boardSel.value);
       currentMatchId = '';
-      lastServerSyncAt = 0;
+      timerRunning = false;
       resetCandidateVisual();
       clearScore();
       pollBoard();
