@@ -16,14 +16,11 @@
       --gold-2: #ffe08a;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --ok: #22c55e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
-      background:
-        radial-gradient(1100px 520px at 50% -12%, rgba(245, 185, 66, 0.2), transparent 60%),
-        var(--bg);
+      background: radial-gradient(1100px 520px at 50% -12%, rgba(245, 185, 66, 0.2), transparent 60%), var(--bg);
       color: var(--text);
       min-height: 100vh;
       padding: 20px;
@@ -32,203 +29,69 @@
       gap: 18px;
     }
     .topbar {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 14px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
+      padding: 14px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
     }
     .brand-left { display: flex; align-items: center; gap: 14px; }
     .board-pill {
-      background: linear-gradient(135deg, var(--gold), #d97706);
-      color: #090b10;
-      font-weight: 900;
-      font-size: 16px;
-      padding: 10px 18px;
-      border-radius: 14px;
-      letter-spacing: 0.6px;
+      background: linear-gradient(135deg, var(--gold), #d97706); color: #090b10;
+      font-weight: 900; font-size: 16px; padding: 10px 18px; border-radius: 14px;
     }
-    .t-title { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
+    .t-title { font-size: 18px; font-weight: 800; }
     .t-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .board-switch { display: flex; gap: 8px; }
     .board-switch button {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-weight: 800;
-      font-size: 13px;
-      padding: 9px 14px;
-      border-radius: 12px;
-      cursor: pointer;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      font-weight: 800; font-size: 13px; padding: 9px 14px; border-radius: 12px; cursor: pointer;
     }
     .board-switch button.active {
-      background: linear-gradient(135deg, var(--gold), #d97706);
-      color: #090b10;
-      border-color: transparent;
+      background: linear-gradient(135deg, var(--gold), #d97706); color: #090b10; border-color: transparent;
     }
-
     .arena {
-      display: grid;
-      grid-template-columns: minmax(320px, 0.95fr) minmax(360px, 1.35fr);
-      gap: 20px;
-      align-items: stretch;
+      display: grid; grid-template-columns: minmax(320px, 0.95fr) minmax(360px, 1.35fr);
+      gap: 20px; align-items: stretch;
     }
-    @media (max-width: 900px) {
-      .arena { grid-template-columns: 1fr; }
-    }
-
+    @media (max-width: 900px) { .arena { grid-template-columns: 1fr; } }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      gap: 18px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 26px;
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 18px;
     }
-
     .photo-frame {
-      width: 100%;
-      max-width: 340px;
-      aspect-ratio: 3 / 4;
-      border-radius: 20px;
-      overflow: hidden;
-      background: var(--panel-2);
-      border: 1px solid rgba(245, 185, 66, 0.35);
-      display: grid;
-      place-items: center;
-      position: relative;
-      padding: 6px;
+      width: 100%; max-width: 340px; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden;
+      background: var(--panel-2); border: 1px solid rgba(245, 185, 66, 0.35);
+      display: grid; place-items: center; padding: 6px;
     }
-    .photo-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: top center;
-      border-radius: 14px;
-      display: none;
-    }
+    .photo-frame img { width: 100%; height: 100%; object-fit: contain; object-position: top center; border-radius: 14px; display: none; }
     .photo-frame img.show { display: block; }
-    .photo-placeholder {
-      color: var(--muted);
-      font-size: 16px;
-      font-weight: 700;
-      text-align: center;
-      padding: 16px;
-    }
+    .photo-placeholder { color: var(--muted); font-size: 16px; font-weight: 700; text-align: center; padding: 16px; }
     .cand-info { width: 100%; display: grid; gap: 6px; text-align: center; }
-    .cand-name {
-      font-size: clamp(28px, 3.6vw, 44px);
-      font-weight: 900;
-      line-height: 1.12;
-      color: var(--text);
-    }
-    .cand-reg {
-      font-size: clamp(15px, 1.6vw, 20px);
-      font-weight: 800;
-      color: var(--gold-2);
-      letter-spacing: 0.6px;
-    }
+    .cand-name { font-size: clamp(28px, 3.6vw, 44px); font-weight: 900; line-height: 1.12; }
+    .cand-reg { font-size: clamp(15px, 1.6vw, 20px); font-weight: 800; color: var(--gold-2); }
 
-    .right-stack {
-      display: grid;
-      grid-template-rows: auto 1fr;
-      gap: 20px;
-      height: 100%;
-    }
+    .right-stack { display: grid; grid-template-rows: auto 1fr; gap: 20px; height: 100%; }
     .timer-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 22px 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 26px;
+      padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
     }
-    .lbl {
-      font-size: 13px;
-      letter-spacing: 1.6px;
-      text-transform: uppercase;
-      color: var(--muted);
-      font-weight: 800;
-    }
-    .timer-val {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(54px, 7.5vw, 96px);
-      font-weight: 900;
-      line-height: 1;
-      color: var(--gold-2);
-    }
+    .lbl { font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+    .timer-val { font-family: 'Cinzel', serif; font-size: clamp(54px, 7.5vw, 96px); font-weight: 900; line-height: 1; color: var(--gold-2); }
     .timer-val.low { color: #fca5a5; }
     .status-badge {
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      background: rgba(245, 185, 66, 0.14);
-      color: var(--gold-2);
-      border: 1px solid rgba(245, 185, 66, 0.35);
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      background: rgba(245, 185, 66, 0.14); color: var(--gold-2); border: 1px solid rgba(245, 185, 66, 0.35);
     }
-    .status-badge.done {
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.45);
-    }
+    .status-badge.done { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
 
     .score-card {
       background: linear-gradient(160deg, rgba(245, 185, 66, 0.13), rgba(15, 21, 36, 0.96));
-      border: 1px solid rgba(245, 185, 66, 0.38);
-      border-radius: 26px;
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: 12px;
+      border: 1px solid rgba(245, 185, 66, 0.38); border-radius: 26px; padding: 28px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px;
     }
-    .total-wrap {
-      display: flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: 10px;
-      line-height: 1;
-    }
-    .total-score {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(76px, 12vw, 148px);
-      font-weight: 900;
-      color: var(--gold);
-    }
-    .total-max {
-      font-size: clamp(24px, 3vw, 40px);
-      font-weight: 800;
-      color: var(--muted);
-    }
-    .meta-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 6px;
-    }
-    .pill {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-    }
+    .total-wrap { display: flex; align-items: baseline; justify-content: center; gap: 10px; line-height: 1; }
+    .total-score { font-family: 'Cinzel', serif; font-size: clamp(76px, 12vw, 148px); font-weight: 900; color: var(--gold); }
+    .total-max { font-size: clamp(24px, 3vw, 40px); font-weight: 800; color: var(--muted); }
+    .meta-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .pill { background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -236,8 +99,8 @@
     <div class="brand-left">
       <div class="board-pill" id="boardBadge">BOARD 1</div>
       <div>
-        <div class="t-title">STATE SILAMBAM CHAMPIONSHIP</div>
-        <div class="t-sub" id="panelSub">Active Panel: 3 Judges • Live Scoreboard</div>
+        <div class="t-title">STATE SILAMBAM TOURNAMENT -2027</div>
+        <div class="t-sub" id="panelSub">Active Panel: 3 Judges • Device Timer Mode</div>
       </div>
     </div>
     <div class="board-switch" id="boardSwitch">
@@ -290,74 +153,36 @@
     let board = Number(qs.get('board')) || 1;
     let pollSeq = 0;
 
-    let displaySec = 60;
-    let timerRunning = false;
-    let lastPerf = performance.now();
-    let lastServerSyncAt = 0;
+    // Scoreboard device's OWN 60s clock (no server timer overwrite)
+    const MATCH_SECONDS = 60;
+    let localSec = MATCH_SECONDS;
+    let localRunning = false;
+    let lastTickPerf = performance.now();
     let currentMatchId = '';
+    let lastServerRunning = false;
 
-    function formatTime(sec) {
-      const s = Math.max(0, Math.floor(Number(sec || 0)));
-      const m = String(Math.floor(s / 60)).padStart(2, '0');
-      const r = String(s % 60).padStart(2, '0');
-      return m + ':' + r;
+    function fmt(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     }
 
     function paintTimer() {
       const el = document.getElementById('timerVal');
-      el.textContent = formatTime(displaySec);
-      el.classList.toggle('low', timerRunning && displaySec > 0 && displaySec <= 10);
+      el.textContent = fmt(localSec);
+      el.classList.toggle('low', localRunning && localSec > 0 && localSec <= 10);
     }
 
     setInterval(() => {
-      if (!timerRunning) return;
-      const nowP = performance.now();
-      const diff = Math.floor((nowP - lastPerf) / 1000);
+      if (!localRunning) return;
+      const now = performance.now();
+      const diff = Math.floor((now - lastTickPerf) / 1000);
       if (diff >= 1) {
-        displaySec = Math.max(0, displaySec - diff);
-        lastPerf += diff * 1000;
-        if (displaySec <= 0) timerRunning = false;
+        localSec = Math.max(0, localSec - diff);
+        lastTickPerf += diff * 1000;
+        if (localSec <= 0) localRunning = false;
         paintTimer();
       }
-    }, 250);
-
-    function syncTimerFromServer(st) {
-      const matchId = String(st.matchId || '');
-      const sSec = Math.max(0, Number(st.timerSeconds ?? 60));
-      const sRun = Boolean(st.timerRunning);
-      const nowMs = Date.now();
-
-      if (matchId && matchId !== currentMatchId) {
-        currentMatchId = matchId;
-        displaySec = sSec;
-        timerRunning = sRun;
-        lastPerf = performance.now();
-        lastServerSyncAt = nowMs;
-        paintTimer();
-        return;
-      }
-
-      if (!sRun) {
-        timerRunning = false;
-        displaySec = sSec;
-        lastPerf = performance.now();
-        paintTimer();
-        return;
-      }
-
-      if (!timerRunning) {
-        timerRunning = true;
-        displaySec = sSec;
-        lastPerf = performance.now();
-        lastServerSyncAt = nowMs;
-        paintTimer();
-      } else if (sSec < displaySec - 1 || (nowMs - lastServerSyncAt > 8000 && Math.abs(sSec - displaySec) > 2)) {
-        displaySec = sSec;
-        lastPerf = performance.now();
-        lastServerSyncAt = nowMs;
-        paintTimer();
-      }
-    }
+    }, 200);
 
     function resetBoardUI() {
       const img = document.getElementById('candPhoto');
@@ -374,9 +199,9 @@
       badge.textContent = 'READY';
       badge.classList.remove('done');
       currentMatchId = '';
-      lastServerSyncAt = 0;
-      displaySec = 60;
-      timerRunning = false;
+      lastServerRunning = false;
+      localRunning = false;
+      localSec = MATCH_SECONDS;
       paintTimer();
     }
 
@@ -393,14 +218,22 @@
     function renderState(st) {
       if (!st) return;
       const jc = Number(st.judgeCount || 3) === 5 ? 5 : 3;
-      const maxScore = jc * 20;
-
       document.getElementById('boardBadge').textContent = 'BOARD ' + board;
       document.getElementById('panelSub').textContent = 'Active Panel: ' + jc + ' Judges • Board ' + board;
-      document.getElementById('totalMax').textContent = '/ ' + maxScore.toFixed(1);
+      document.getElementById('totalMax').textContent = '/ ' + (jc * 20).toFixed(1);
 
       const cand = st.candidate || {};
-      const hasMatch = Boolean(st.matchId && cand.name);
+      const matchId = String(st.matchId || '');
+      const hasMatch = Boolean(matchId && cand.name);
+
+      if (matchId && matchId !== currentMatchId) {
+        currentMatchId = matchId;
+        localSec = MATCH_SECONDS;
+        localRunning = false;
+        lastServerRunning = false;
+        paintTimer();
+      }
+
       document.getElementById('candName').textContent = hasMatch ? cand.name : 'Waiting...';
       document.getElementById('candReg').textContent = 'Reg No: ' + (hasMatch && cand.reg ? cand.reg : '—');
       document.getElementById('masterPill').textContent = 'Master: ' + (hasMatch && cand.master ? cand.master : '—');
@@ -413,18 +246,27 @@
         if (img.src !== photoUrl) img.src = photoUrl;
         img.classList.add('show');
         ph.style.display = 'none';
-        img.onerror = () => {
-          img.removeAttribute('src');
-          img.classList.remove('show');
-          ph.style.display = 'block';
-        };
+        img.onerror = () => { img.removeAttribute('src'); img.classList.remove('show'); ph.style.display = 'block'; };
       } else {
         img.removeAttribute('src');
         img.classList.remove('show');
         ph.style.display = 'block';
       }
 
-      syncTimerFromServer(st);
+      // Only Start / Pause edge triggers device's own clock
+      const serverRun = Boolean(st.timerRunning);
+      const serverSec = Number(st.timerSeconds ?? MATCH_SECONDS);
+      if (serverRun && !lastServerRunning) {
+        if (localSec <= 0) localSec = MATCH_SECONDS;
+        localRunning = true;
+        lastTickPerf = performance.now();
+        paintTimer();
+      } else if (!serverRun && lastServerRunning) {
+        localRunning = false;
+        if (serverSec >= MATCH_SECONDS - 1) localSec = MATCH_SECONDS;
+        paintTimer();
+      }
+      lastServerRunning = serverRun;
 
       const scores = Array.isArray(st.scores) ? st.scores : [];
       const submittedCount = scores.slice(0, jc).filter(v => v !== null && v !== undefined && v !== '').length;
@@ -434,12 +276,13 @@
       const isDone = st.status === 'done' || (submittedCount === jc && st.total !== null && st.total !== undefined);
 
       if (isDone && st.total !== null && st.total !== undefined) {
+        localRunning = false;
         document.getElementById('totalScore').textContent = Number(st.total).toFixed(1);
         badge.textContent = 'FINAL SCORE LOCKED';
         badge.classList.add('done');
       } else {
         document.getElementById('totalScore').textContent = '—';
-        badge.textContent = timerRunning ? 'RUNNING' : (hasMatch ? 'READY' : 'WAITING');
+        badge.textContent = localRunning ? 'RUNNING' : (hasMatch ? 'READY' : 'WAITING');
         badge.classList.remove('done');
       }
     }
