@@ -97,7 +97,7 @@
 <body>
   <div class="topbar">
     <div class="brand-left">
-      <div class="board-pill" id="boardBadge">BOARD 1</div>
+      <div class="board-pill" id="boardBadge">BOUT 1</div>
       <div>
         <div class="t-title">STATE SILAMBAM TOURNAMENT -2027</div>
         <div class="t-sub" id="panelSub">Active Panel: 3 Judges • Device Timer Mode</div>
@@ -133,10 +133,10 @@
       </div>
 
       <div class="score-card">
-        <div class="lbl">Final Match Total</div>
+        <div class="lbl">Final Match Average</div>
         <div class="total-wrap">
           <div class="total-score" id="totalScore">—</div>
-          <div class="total-max" id="totalMax">/ 60.0</div>
+          <div class="total-max" id="totalMax">/ 20.0</div>
         </div>
         <div class="meta-pills">
           <div class="pill" id="masterPill">Master: —</div>
@@ -184,6 +184,18 @@
       }
     }, 200);
 
+    function computeAverageFallback(scores, jc) {
+      const valid = scores.slice(0, jc).filter(v => v !== null && v !== undefined && v !== '' && !isNaN(Number(v))).map(Number);
+      if (valid.length === 0) return null;
+      let pool = [...valid];
+      if (jc === 5 && valid.length === 5) {
+        pool.sort((a, b) => a - b);
+        pool = pool.slice(1, 4); // Drop lowest & highest, average middle 3
+      }
+      const sum = pool.reduce((a, b) => a + b, 0);
+      return Number((sum / pool.length).toFixed(2));
+    }
+
     function resetBoardUI() {
       const img = document.getElementById('candPhoto');
       img.removeAttribute('src');
@@ -194,6 +206,7 @@
       document.getElementById('masterPill').textContent = 'Master: —';
       document.getElementById('eventPill').textContent = 'Event: —';
       document.getElementById('totalScore').textContent = '—';
+      document.getElementById('totalMax').textContent = '/ 20.0';
       document.getElementById('submitPill').textContent = 'Judges Submitted: 0 / 3';
       const badge = document.getElementById('statusBadge');
       badge.textContent = 'READY';
@@ -218,9 +231,10 @@
     function renderState(st) {
       if (!st) return;
       const jc = Number(st.judgeCount || 3) === 5 ? 5 : 3;
-      document.getElementById('boardBadge').textContent = 'BOARD ' + board;
-      document.getElementById('panelSub').textContent = 'Active Panel: ' + jc + ' Judges • Board ' + board;
-      document.getElementById('totalMax').textContent = '/ ' + (jc * 20).toFixed(1);
+      const modeLabel = jc === 5 ? '5 Judges (High/Low Drop Avg)' : '3 Judges Avg';
+      document.getElementById('boardBadge').textContent = 'BOUT ' + board;
+      document.getElementById('panelSub').textContent = 'Active Panel: ' + modeLabel + ' • Bout ' + board;
+      document.getElementById('totalMax').textContent = '/ 20.0';
 
       const cand = st.candidate || {};
       const matchId = String(st.matchId || '');
@@ -275,10 +289,13 @@
       const badge = document.getElementById('statusBadge');
       const isDone = st.status === 'done' || (submittedCount === jc && st.total !== null && st.total !== undefined);
 
-      if (isDone && st.total !== null && st.total !== undefined) {
+      if (isDone) {
         localRunning = false;
-        document.getElementById('totalScore').textContent = Number(st.total).toFixed(1);
-        badge.textContent = 'FINAL SCORE LOCKED';
+        const finalVal = (st.total !== null && st.total !== undefined)
+          ? Number(st.total)
+          : computeAverageFallback(scores, jc);
+        document.getElementById('totalScore').textContent = finalVal !== null ? finalVal.toFixed(1) : '—';
+        badge.textContent = 'FINAL AVG LOCKED';
         badge.classList.add('done');
       } else {
         document.getElementById('totalScore').textContent = '—';
