@@ -115,15 +115,15 @@
         <div class="logo">S4</div>
         <div>
           <div class="title">Silambam Operator Console</div>
-          <div class="sub">Boards 1–4 • Plain Start • Fetch Preview → Sync Judges</div>
+          <div class="sub">Bouts 1–4 • Plain Start • Fetch Preview → Sync Judges</div>
         </div>
       </div>
       <div class="controls">
         <div class="seg" id="boardSeg">
-          <button data-b="1" class="active">Board 1</button>
-          <button data-b="2">Board 2</button>
-          <button data-b="3">Board 3</button>
-          <button data-b="4">Board 4</button>
+          <button data-b="1" class="active">Bout 1</button>
+          <button data-b="2">Bout 2</button>
+          <button data-b="3">Bout 3</button>
+          <button data-b="4">Bout 4</button>
         </div>
         <div class="seg" id="judgeSeg">
           <button data-j="3" class="active">3 Judges</button>
@@ -327,7 +327,7 @@
       }
     }
 
-    // Step 2: Sync Judges pushes candidate + panel size + fresh 60s timer to board
+    // Step 2: Sync Judges pushes candidate + panel size + fresh 60s timer to bout
     async function syncJudgesMatch() {
       const reg = document.getElementById('regInput').value.trim().toUpperCase() || (previewCandidate && previewCandidate.reg);
       if (!reg) return setMsg('First Fetch a Register No.', true);
@@ -351,7 +351,7 @@
           paintTimer();
           fillCandidate(data.state.candidate);
           paintScores(data.state.scores, data.state.total, activeMatchId);
-          setBadge(`SYNCED • BOARD ${activeBoard} • ${judgeCount}J`);
+          setBadge(`SYNCED • BOUT ${activeBoard} • ${judgeCount}J`);
           setMsg('Synced to all Judges & Scoreboard. Ready to Start Timer.');
         } else {
           setMsg((data && data.message) || 'Sync failed', true);
@@ -428,7 +428,7 @@
         setActive('boardSeg', 'b', activeBoard);
         renderQuickLinks();
         resetToPlainScreen();
-        setMsg(`Board ${activeBoard} selected (plain).`);
+        setMsg(`Bout ${activeBoard} selected (plain).`);
       };
     });
 
