@@ -55,9 +55,9 @@
       padding: 20px; display: grid; gap: 14px; align-content: start;
     }
     .card-title { font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold-2); font-weight: 800; }
-    .row { display: flex; gap: 10px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
     input {
-      flex: 1; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      flex: 1; min-width: 180px; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; outline: none;
     }
     input:focus { border-color: var(--gold); }
@@ -106,6 +106,33 @@
       font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 10px;
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border); text-decoration: none;
     }
+
+    /* Scorecard Modal & Print */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999;
+    }
+    .modal-bg.open { display: flex; }
+    .sc-sheet {
+      background: #ffffff; color: #0f172a; width: 100%; max-width: 920px; max-height: 90vh;
+      overflow: auto; border-radius: 18px; padding: 24px; box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    }
+    .sc-top { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px; }
+    .sc-title { font-size: 20px; font-weight: 900; }
+    .sc-meta { font-size: 13px; color: #334155; margin-top: 4px; line-height: 1.5; }
+    .sc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .sc-table th, .sc-table td { border: 1px solid #cbd5e1; padding: 7px 10px; }
+    .sc-table th { background: #f1f5f9; font-weight: 800; text-align: center; }
+    .sc-table th:first-child, .sc-table td:first-child { text-align: left; }
+    .sc-table td:not(:first-child) { text-align: center; font-weight: 700; }
+    .sc-sum-row td { background: #fef9c3; font-weight: 900; }
+    .sc-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+    @media print {
+      body * { visibility: hidden; }
+      .sc-sheet, .sc-sheet * { visibility: visible; }
+      .sc-sheet { position: fixed; inset: 0; max-height: none; border-radius: 0; box-shadow: none; }
+      .sc-actions { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -149,6 +176,7 @@
         </div>
         <div class="row">
           <button class="btn btn-ok" style="flex:1" id="syncBtn" onclick="syncJudgesMatch()">Sync Judges</button>
+          <button class="btn btn-gold" type="button" onclick="openOperatorScorecard()">Scorecard / PDF</button>
           <button class="btn btn-dark" onclick="clearBoardScreen()">Clear</button>
         </div>
         <div class="msg" id="statusMsg"></div>
@@ -177,6 +205,10 @@
         <div class="total-num" id="totalNum">—</div>
       </div>
     </div>
+  </div>
+
+  <div class="modal-bg" id="scModal" onclick="if(event.target===this)closeOperatorScorecard()">
+    <div class="sc-sheet" id="scSheetBody"></div>
   </div>
 
   <script>
@@ -420,6 +452,117 @@
         renderQuickLinks();
         paintScores(s.scores, s.total, s.matchId);
       } catch (_) {}
+    }
+
+    function closeOperatorScorecard() {
+      document.getElementById('scModal').classList.remove('open');
+    }
+
+    async function openOperatorScorecard() {
+      const reg = document.getElementById('regInput').value.trim().toUpperCase()
+        || (previewCandidate && previewCandidate.reg) || '';
+      if (!reg && !activeMatchId) {
+        return setMsg('Register No enter pannunga (Scorecard edukka).', true);
+      }
+      setMsg('Loading scorecard evidence...');
+      try {
+        const res = await postApi({ action: 'get_scorecard', reg, matchId: activeMatchId });
+        if (!res || !res.ok || !res.card) {
+          return setMsg((res && res.message) || 'Scorecard not found', true);
+        }
+        renderOperatorScorecard(res.card);
+        setMsg('');
+      } catch (e) {
+        setMsg(e.message || 'Scorecard load error', true);
+      }
+    }
+
+    function renderOperatorScorecard(card) {
+      const jc = card.judgeCount === 5 ? 5 : 3;
+      const bds = Array.isArray(card.breakdowns) ? card.breakdowns : [];
+
+      const criteriaOrder = [];
+      const seen = new Set();
+      bds.forEach(bd => {
+        if (!bd || !Array.isArray(bd.items)) return;
+        bd.items.forEach(it => {
+          const key = `${it.section}__${it.item}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            criteriaOrder.push({ section: it.section, item: it.item, key });
+          }
+        });
+      });
+
+      const judgeHeaders = Array.from({ length: jc }, (_, i) => `<th>Judge ${i + 1}</th>`).join('');
+      const bodyRows = criteriaOrder.map(c => {
+        const cells = Array.from({ length: jc }, (_, j) => {
+          const bd = bds[j];
+          const found = bd && Array.isArray(bd.items)
+            ? bd.items.find(x => `${x.section}__${x.item}` === c.key)
+            : null;
+          return `<td>${found ? Number(found.score).toFixed(1) : '—'}</td>`;
+        }).join('');
+        return `<tr><td><small style="color:#64748b;">[${c.section.toUpperCase()}]</small> ${c.item}</td>${cells}</tr>`;
+      }).join('');
+
+      const jTotals = Array.from({ length: jc }, (_, j) => {
+        const val = card.scores && card.scores[j] !== '' && card.scores[j] !== null && card.scores[j] !== undefined
+          ? Number(card.scores[j]).toFixed(1) : '—';
+        return `<td>${val}</td>`;
+      }).join('');
+
+      const numericScores = (card.scores || [])
+        .slice(0, jc)
+        .filter(v => v !== '' && v !== null && v !== undefined && !isNaN(Number(v)))
+        .map(Number);
+      const sumVal = numericScores.reduce((a, b) => a + b, 0);
+      const avgVal = card.total !== '' && card.total !== null && card.total !== undefined
+        ? Number(card.total).toFixed(2)
+        : (numericScores.length ? (sumVal / numericScores.length).toFixed(2) : '—');
+
+      document.getElementById('scSheetBody').innerHTML = `
+        <div class="sc-top">
+          <div>
+            <div class="sc-title">Tamil Nadu Silambatta Kazhagam — Official Scorecard</div>
+            <div class="sc-meta">
+              <strong>Candidate:</strong> ${card.name || '—'} &nbsp;|&nbsp;
+              <strong>Reg No:</strong> ${card.reg || '—'} &nbsp;|&nbsp;
+              <strong>Master:</strong> ${card.master || '—'}<br/>
+              <strong>Event:</strong> ${card.event || '—'} &nbsp;|&nbsp;
+              <strong>Bout:</strong> ${card.bout || activeBoard} &nbsp;|&nbsp;
+              <strong>Match ID:</strong> ${card.matchId || '—'}
+            </div>
+          </div>
+        </div>
+
+        <table class="sc-table">
+          <thead>
+            <tr>
+              <th>Criteria / Question</th>
+              ${judgeHeaders}
+            </tr>
+          </thead>
+          <tbody>
+            ${bodyRows || '<tr><td colspan="' + (jc + 1) + '">Detailed breakdown not recorded for this match.</td></tr>'}
+            <tr class="sc-sum-row">
+              <td>Judge Total (out of 20)</td>
+              ${jTotals}
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sc-meta" style="margin-top:12px;font-size:14px;">
+          <strong>Sum of Judges:</strong> ${numericScores.length ? sumVal.toFixed(1) : '—'} &nbsp;|&nbsp;
+          <strong>Final Bout Average:</strong> ${avgVal} / 20.0
+        </div>
+
+        <div class="sc-actions">
+          <button class="btn btn-gold" type="button" onclick="window.print()">Print / Save PDF</button>
+          <button class="btn btn-dark" type="button" onclick="closeOperatorScorecard()">Close</button>
+        </div>
+      `;
+      document.getElementById('scModal').classList.add('open');
     }
 
     document.querySelectorAll('#boardSeg button').forEach(btn => {
